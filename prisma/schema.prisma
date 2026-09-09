@@ -1,0 +1,153 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// -------------------------------------------------------------
+// 1. FELHASZNÁLÓK ÉS SZEREPKÖRÖK
+// -------------------------------------------------------------
+
+enum Role {
+  CUSTOMER    // Ügyfél
+  WORKER      // Terepi szakember
+  DISPATCHER  // Diszpécser / Munkaszervező
+  ADMIN       // Cégvezető / Rendszergazda
+}
+
+model User {
+  id                   String                 @id @default(cuid())
+  email                String                 @unique
+  passwordHash         String?
+  fullName             String
+  phone                String
+  role                 Role                   @default(CUSTOMER)
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  customerAppointments Appointment[]          @relation("CustomerAppointments")
+  workerProfile        WorkerProfile?
+
+  @@index([email])
+}
+
+// -------------------------------------------------------------
+// 2. SZAKEMBEREK ÉS KÉPESSÉGEK
+// -------------------------------------------------------------
+
+model WorkerProfile {
+  id          String                  @id @default(cuid())
+  userId      String                  @unique
+  user        User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isActive    Boolean                 @default(true)
+  dailyStart  String                  @default("08:00")
+  dailyEnd    String                  @default("17:00")
+
+  skills      WorkerSkill[]
+  assignments AppointmentAssignment[]
+}
+
+model Skill {
+  id          String        @id @default(cuid())
+  name        String        @unique // pl. "KLIMA_F_GAZ", "IPARI_ALPINISTA", "VILLANYSZERELES"
+  description String?
+  workers     WorkerSkill[]
+  services    Service[]
+}
+
+model WorkerSkill {
+  workerId String
+  skillId  String
+  worker   WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  skill    Skill         @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([workerId, skillId])
+}
+
+// -------------------------------------------------------------
+// 3. SZOLGÁLTATÁSOK
+// -------------------------------------------------------------
+
+enum ServiceCategory {
+  VILLANYSZERELES
+  GEPESZET_VIZ
+  ALPINTECHNIKA
+  SZERKEZETLAKATOLAS
+  KLIMATISZTITAS
+  HAZMESTERI_KARBANTARTAS
+  KERTRENDEZES
+}
+
+model Service {
+  id              String          @id @default(cuid())
+  category        ServiceCategory
+  title           String
+  description     String?
+  basePrice       Decimal         @default(0.0)
+  estimatedHours  Float           @default(1.0)
+
+  requiredSkillId String?
+  requiredSkill   Skill?          @relation(fields: [requiredSkillId], references: [id])
+
+  appointments    Appointment[]
+}
+
+// -------------------------------------------------------------
+// 4. FOGLALÁSOK, FELMÉRÉS ÉS IDŐPONTOK
+// -------------------------------------------------------------
+
+enum AppointmentStatus {
+  PENDING           // Új, beérkezett igény
+  SURVEY_SCHEDULED  // Felmérés időpontja rögzítve
+  QUOTED            // Árajánlat kiadva
+  ACCEPTED          // Ajánlat elfogadva
+  IN_PROGRESS       // Munka folyamatban
+  COMPLETED         // Kész, számlázható
+  CANCELLED         // Lemondva
+}
+
+model Appointment {
+  id             String                  @id @default(cuid())
+  status         AppointmentStatus       @default(PENDING)
+
+  customerId     String?
+  customer       User?                   @relation("CustomerAppointments", fields: [customerId], references: [id])
+  guestName      String?
+  guestEmail     String?
+  guestPhone     String?
+
+  address        String
+  latitude       Float?
+  longitude      Float?
+
+  serviceId      String
+  service        Service                 @relation(fields: [serviceId], references: [id])
+
+  scheduledStart DateTime?
+  scheduledEnd   DateTime?
+
+  surveyFormData Json?                   // A Zod által validált egyedi kérdőív adatok
+  estimatedTotal Decimal?
+
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  assignments    AppointmentAssignment[]
+
+  @@index([status])
+  @@index([scheduledStart])
+}
+
+model AppointmentAssignment {
+  appointmentId String
+  workerId      String
+  assignedAt    DateTime      @default(now())
+
+  appointment   Appointment   @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  worker        WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@id([appointmentId, workerId])
+}
