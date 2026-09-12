@@ -57,9 +57,10 @@ model Appointment {
 model ServiceCatalog {
   id          String            @id @default(cuid())
   category    ServiceCategory 
-  name        String          
-  price       Int 
+  name        String
   description String?           @db.Text            
+  price       Int 
+  unit        String            @default("db")          
   isActive    Boolean           @default(true) 
 
   appointmentItems AppointmentItem[]
