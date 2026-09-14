@@ -1,93 +1,83 @@
-import { PrismaClient, ServiceCategory } from '@prisma/client';
-import { Plus, ListChecks } from 'lucide-react';
 import Link from 'next/link';
+import { Plus, ListChecks } from 'lucide-react';
+import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/dal';
+import { CATEGORY_NAMES, UNITS } from '@/lib/constants';
 import { addService } from './actions';
 import CatalogListClient from './CatalogListClient';
-
-const prisma = new PrismaClient();
-
-const categoryNames: Record<ServiceCategory, string> = {
-  VILLANYSZERELES: 'Villanyszerelés',
-  GEPESZET_VIZ: 'Víz- és Gépészet',
-  ALPINTECHNIKA: 'Alpintechnika',
-  SZERKEZETLAKATOLAS: 'Szerkezetlakatos munkák',
-  KLIMATISZTITAS: 'Klímatisztítás',
-  HAZMESTERI_KARBANTARTAS: 'Házmesteri karbantartás',
-  KERTRENDEZES: 'Kertrendezés',
-  FELUJITAS: 'Felújítás',
-  BONTAS: 'Bontás',
-};
+import LogoutButton from '../LogoutButton';
 
 export default async function CatalogPage() {
+  await requireAdmin();
+
   const services = await prisma.serviceCatalog.findMany({
+    where: { isArchived: false },
     orderBy: { name: 'asc' },
   });
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 md:p-12">
       <div className="max-w-6xl mx-auto">
-        
+
         <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-extrabold text-slate-900">Árlista és Katalógus</h1>
             <p className="text-slate-500 mt-2">Itt kezelheted, hogy mikből válogathatnak az ügyfelek az árkalkulátorban.</p>
           </div>
-          <Link href="/admin/dashboard" className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl font-bold transition-colors">
-            <ListChecks size={20} />
-            Vissza a Diszpécser Pultra
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/admin/dashboard" className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl font-bold transition-colors">
+              <ListChecks size={20} />
+              Vissza a Diszpécser Pultra
+            </Link>
+            <LogoutButton />
+          </div>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
+
           <div className="lg:col-span-1">
             <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 sticky top-8">
               <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
                 <Plus size={20} className="text-blue-600" />
                 Új tétel rögzítése
               </h2>
-              
+
               <form action={addService} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Kategória</label>
                   <select name="category" required className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
-                    {Object.entries(categoryNames).map(([key, value]) => (
+                    {Object.entries(CATEGORY_NAMES).map(([key, value]) => (
                       <option key={key} value={key}>{value}</option>
                     ))}
                   </select>
                 </div>
-                
+
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Munka megnevezése</label>
-                  <input type="text" name="name" required placeholder="pl. Konnektor csere" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+                  <input type="text" name="name" required minLength={2} maxLength={150} placeholder="pl. Konnektor csere" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Megjegyzés / Extra infó (Opcionális)</label>
-                  <textarea name="description" rows={2} placeholder="pl. Csak munkadíj, anyag nélkül" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 resize-none"></textarea>
+                  <textarea name="description" rows={2} maxLength={1000} placeholder="pl. Csak munkadíj, anyag nélkül" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 resize-none"></textarea>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Bruttó ár</label>
-                    <input type="number" name="price" required min="0" placeholder="3500" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+                    <input type="number" name="price" required min="0" max="10000000" step="1" placeholder="3500" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Egység</label>
-                    <select 
-                      name="unit" 
-                      required 
-                      defaultValue="db" 
+                    <select
+                      name="unit"
+                      required
+                      defaultValue="db"
                       className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
                     >
-                            <option value="db">Darab (db)</option>
-                            <option value="kg">Kilogramm (kg)</option>
-                            <option value="m²">Négyzetméter (m²)</option>
-                            <option value="m³">Köbméter (m³)</option>
-                            <option value="fm">Folyóméter (fm)</option>
-                            <option value="óra">Óradíj</option>
-                            <option value="alkalom">Alkalom / Fix ár</option>
-
+                      {UNITS.map((unit) => (
+                        <option key={unit.value} value={unit.value}>{unit.label}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -101,9 +91,9 @@ export default async function CatalogPage() {
           </div>
 
           <div className="lg:col-span-2">
-            <CatalogListClient services={services} categoryNames={categoryNames} />
+            <CatalogListClient services={services} />
           </div>
-          
+
         </div>
       </div>
     </div>
