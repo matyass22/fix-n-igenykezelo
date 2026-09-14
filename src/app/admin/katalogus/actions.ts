@@ -1,75 +1,95 @@
 "use server";
 
-import { PrismaClient, ServiceCategory } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
+import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/dal';
+import { idSchema, serviceSchema } from '@/lib/validation';
 
-const prisma = new PrismaClient();
+// Az árlista változása az ügyféloldali varázslóban is azonnal látszódjon
+function revalidateCatalog() {
+  revalidatePath('/admin/katalogus');
+  revalidatePath('/felmeres');
+}
+
+function parseService(formData: FormData) {
+  return serviceSchema.parse({
+    category: formData.get('category'),
+    name: formData.get('name'),
+    description: formData.get('description') ?? '',
+    price: formData.get('price'),
+    unit: formData.get('unit'),
+  });
+}
 
 // 1. Új szolgáltatás hozzáadása
 export async function addService(formData: FormData) {
-  const category = formData.get('category') as ServiceCategory;
-  const name = formData.get('name') as string;
-  const description = formData.get('description') as string;
-  const price = parseInt(formData.get('price') as string, 10);
-  const unit = formData.get('unit') as string; // <-- ITT OLVASSA KI A MÉRTÉKEGYSÉGET
+  await requireAdmin();
+  const data = parseService(formData);
 
   await prisma.serviceCatalog.create({
-    data: {
-      category,
-      name,
-      description: description || null,
-      price,
-      unit: unit || 'db', // <-- ITT MENTI EL AZ ADATBÁZISBA
-      isActive: true,
-    },
+    data: { ...data, isActive: true },
   });
 
-  revalidatePath('/admin/katalogus');
+  revalidateCatalog();
 }
 
-// 2. Szolgáltatás törlése
+// 2. Törlés: ha már szerepelt megrendelésben, csak archiváljuk
 export async function deleteService(formData: FormData) {
-  const id = formData.get('id') as string;
-  
-  await prisma.serviceCatalog.delete({
-    where: { id },
+  await requireAdmin();
+  const id = idSchema.parse(formData.get('id'));
+
+  const usageCount = await prisma.appointmentItem.count({
+    where: { serviceItemId: id }
   });
 
-  revalidatePath('/admin/katalogus');
+  if (usageCount > 0) {
+    // Ha már használták, akkor végleg elrejtjük (archiváljuk)
+    await prisma.serviceCatalog.update({
+      where: { id },
+      data: {
+        isActive: false,
+        isArchived: true
+      }
+    });
+  } else {
+    // Ha sosem használták, ténylegesen töröljük az adatbázisból
+    await prisma.serviceCatalog.delete({
+      where: { id },
+    });
+  }
+
+  revalidateCatalog();
 }
 
-// 3. Szolgáltatás ki/be kapcsolása
+// 3. Szolgáltatás ki/be kapcsolása (az aktuális állapotot az adatbázisból olvassuk)
 export async function toggleService(formData: FormData) {
-  const id = formData.get('id') as string;
-  const isActive = formData.get('isActive') === 'true';
+  await requireAdmin();
+  const id = idSchema.parse(formData.get('id'));
+
+  const service = await prisma.serviceCatalog.findUnique({
+    where: { id },
+    select: { isActive: true },
+  });
+  if (!service) return;
 
   await prisma.serviceCatalog.update({
     where: { id },
-    data: { isActive: !isActive },
+    data: { isActive: !service.isActive },
   });
 
-  revalidatePath('/admin/katalogus');
+  revalidateCatalog();
 }
 
 // 4. Szolgáltatás módosítása (Szerkesztés)
 export async function updateService(formData: FormData) {
-  const id = formData.get('id') as string;
-  const category = formData.get('category') as ServiceCategory;
-  const name = formData.get('name') as string;
-  const description = formData.get('description') as string;
-  const price = parseInt(formData.get('price') as string, 10);
-  const unit = formData.get('unit') as string; // <-- ITT OLVASSA KI A MÉRTÉKEGYSÉGET
+  await requireAdmin();
+  const id = idSchema.parse(formData.get('id'));
+  const data = parseService(formData);
 
   await prisma.serviceCatalog.update({
     where: { id },
-    data: {
-      category,
-      name,
-      description: description || null,
-      price,
-      unit: unit || 'db', // <-- ITT MENTI EL AZ ADATBÁZISBA
-    },
+    data,
   });
 
-  revalidatePath('/admin/katalogus');
+  revalidateCatalog();
 }

@@ -1,9 +1,7 @@
-import { PrismaClient } from '@prisma/client';
-import WizardClient from './WizardClient';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react'; // <-- Behoztuk a nyíl ikont
-
-const prisma = new PrismaClient();
+import { ArrowLeft } from 'lucide-react';
+import { prisma } from '@/lib/prisma';
+import WizardClient from './WizardClient';
 
 export default async function FelmeresPage() {
   // Csak azokat a szolgáltatásokat kérjük le, amik BE vannak kapcsolva (isActive: true)
@@ -15,18 +13,17 @@ export default async function FelmeresPage() {
   return (
     <div className="min-h-screen bg-slate-50 py-12">
       <div className="max-w-4xl mx-auto px-6">
-        
-        {/* ================= ÚJ VISSZA GOMB ================= */}
+
         <div className="mb-6">
-          <Link 
-            href="/" 
+          <Link
+            href="/"
             className="inline-flex items-center gap-2 text-slate-500 hover:text-blue-600 font-bold transition-colors"
           >
             <ArrowLeft size={20} />
             Vissza a főoldalra
           </Link>
         </div>
-        
+
         <header className="mb-10 text-center">
           <h1 className="text-4xl font-extrabold text-slate-900 mb-4">Igénybejelentés</h1>
           <p className="text-lg text-slate-600">

@@ -2,33 +2,33 @@
 
 import { useState } from 'react';
 import { Power, PowerOff, Trash2, ListChecks, Pencil, Save, X } from 'lucide-react';
+import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
 import { deleteService, toggleService, updateService } from './actions';
-import { ServiceCatalog } from '@prisma/client';
+import { CATEGORY_NAMES, UNITS, formatPrice } from '@/lib/constants';
 
-export default function CatalogListClient({ 
-  services = [],
-  categoryNames 
-}: { 
-  services?: ServiceCatalog[],
-  categoryNames: Record<string, string>
-}) {
-  const [filter, setFilter] = useState<string>('ALL');
+export default function CatalogListClient({ services }: { services: ServiceCatalog[] }) {
+  const [filter, setFilter] = useState<ServiceCategory | 'ALL'>('ALL');
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const safeServices = services || [];
-  const activeCategories = Array.from(new Set(safeServices.map(s => s.category)));
+  const activeCategories = Array.from(new Set(services.map(s => s.category)));
 
-  const filteredServices = filter === 'ALL' 
-    ? safeServices 
-    : safeServices.filter(s => s.category === filter);
+  const filteredServices = filter === 'ALL'
+    ? services
+    : services.filter(s => s.category === filter);
 
   const groupedServices = filteredServices.reduce((acc, service) => {
     if (!acc[service.category]) acc[service.category] = [];
     acc[service.category].push(service);
     return acc;
-  }, {} as Record<string, typeof safeServices>);
+  }, {} as Record<string, ServiceCatalog[]>);
 
-  if (safeServices.length === 0) {
+  // A szerkesztő csak a sikeres mentés után zárul be
+  const saveService = async (formData: FormData) => {
+    await updateService(formData);
+    setEditingId(null);
+  };
+
+  if (services.length === 0) {
     return (
       <div className="bg-white p-12 rounded-3xl border border-dashed border-slate-300 text-center flex flex-col items-center">
         <ListChecks size={48} className="text-slate-300 mb-4" />
@@ -40,7 +40,7 @@ export default function CatalogListClient({
 
   return (
     <div className="flex flex-col gap-6">
-      
+
       {/* SZŰRŐ GOMBOK */}
       <div className="flex flex-wrap gap-2">
         <button
@@ -51,7 +51,7 @@ export default function CatalogListClient({
         >
           Összes mutatása
         </button>
-        
+
         {activeCategories.map(cat => (
           <button
             key={cat}
@@ -60,7 +60,7 @@ export default function CatalogListClient({
               filter === cat ? 'bg-blue-600 text-white shadow-md' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm'
             }`}
           >
-            {categoryNames[cat]}
+            {CATEGORY_NAMES[cat]}
           </button>
         ))}
       </div>
@@ -70,60 +70,55 @@ export default function CatalogListClient({
         <div key={category} className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
           <div className="bg-slate-800 px-6 py-4">
             <h3 className="text-white font-bold text-lg">
-              {categoryNames[category]}
+              {CATEGORY_NAMES[category as ServiceCategory]}
             </h3>
           </div>
-          
+
           <div className="divide-y divide-slate-100">
             {items.map(item => {
-              
+
               // SZERKESZTŐ NÉZET
               if (editingId === item.id) {
                 return (
                   <div key={item.id} className="p-4 sm:px-6 bg-blue-50/50">
-                    <form action={updateService} onSubmit={() => setEditingId(null)} className="flex flex-col gap-4">
+                    <form action={saveService} className="flex flex-col gap-4">
                       <input type="hidden" name="id" value={item.id} />
-                      
+
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                           <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Kategória</label>
                           <select name="category" defaultValue={item.category} required className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
-                            {Object.entries(categoryNames).map(([key, value]) => (
+                            {Object.entries(CATEGORY_NAMES).map(([key, value]) => (
                               <option key={key} value={key}>{value}</option>
                             ))}
                           </select>
                         </div>
                         <div>
                           <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Név</label>
-                          <input type="text" name="name" defaultValue={item.name} required className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+                          <input type="text" name="name" defaultValue={item.name} required minLength={2} maxLength={150} className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
                         </div>
                       </div>
-                      
+
                       <div>
                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Megjegyzés (Opcionális)</label>
-                        <textarea name="description" defaultValue={item.description || ''} rows={1} className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 resize-none"></textarea>
+                        <textarea name="description" defaultValue={item.description || ''} rows={1} maxLength={1000} className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 resize-none"></textarea>
                       </div>
-                      
+
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                           <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Bruttó ár (Ft)</label>
-                          <input type="number" name="price" defaultValue={item.price} required min="0" className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+                          <input type="number" name="price" defaultValue={item.price} required min="0" max="10000000" step="1" className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
                         </div>
                         <div>
                           <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Egység</label>
-                          <select name="unit" defaultValue={item.unit || 'db'} required className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
-                             <option value="db">Darab (db)</option>
-                            <option value="kg">Kilogramm (kg)</option>
-                            <option value="m²">Négyzetméter (m²)</option>
-                            <option value="m³">Köbméter (m³)</option>
-                            <option value="fm">Folyóméter (fm)</option>
-                            <option value="óra">Óradíj</option>
-                            <option value="alkalom">Alkalom / Fix ár</option>
-
+                          <select name="unit" defaultValue={item.unit} required className="w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200">
+                            {UNITS.map((unit) => (
+                              <option key={unit.value} value={unit.value}>{unit.label}</option>
+                            ))}
                           </select>
                         </div>
                       </div>
-                      
+
                       <div className="flex items-center gap-2 mt-2">
                         <button type="submit" className="flex items-center gap-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition-colors">
                           <Save size={16} /> Mentés
@@ -148,8 +143,8 @@ export default function CatalogListClient({
                       <p className="text-sm text-slate-500 mt-0.5">{item.description}</p>
                     )}
                     <p className="text-blue-600 font-extrabold mt-1">
-                      {new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', maximumFractionDigits: 0 }).format(item.price)}
-                      <span className="text-sm font-medium text-slate-500 ml-1">/ {item.unit || 'db'}</span>
+                      {formatPrice(item.price)}
+                      <span className="text-sm font-medium text-slate-500 ml-1">/ {item.unit}</span>
                     </p>
                   </div>
 
@@ -159,14 +154,13 @@ export default function CatalogListClient({
                     </button>
                     <form action={toggleService}>
                       <input type="hidden" name="id" value={item.id} />
-                      <input type="hidden" name="isActive" value={item.isActive.toString()} />
-                      <button type="submit" className={`p-2 rounded-lg transition-colors ${item.isActive ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'}`}>
+                      <button type="submit" title={item.isActive ? 'Kikapcsolás' : 'Bekapcsolás'} className={`p-2 rounded-lg transition-colors ${item.isActive ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'}`}>
                         {item.isActive ? <PowerOff size={18} /> : <Power size={18} />}
                       </button>
                     </form>
                     <form action={deleteService}>
                       <input type="hidden" name="id" value={item.id} />
-                      <button type="submit" className="p-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg transition-colors">
+                      <button type="submit" title="Törlés" className="p-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg transition-colors">
                         <Trash2 size={18} />
                       </button>
                     </form>
