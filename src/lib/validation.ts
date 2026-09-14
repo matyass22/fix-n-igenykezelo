@@ -11,6 +11,20 @@ const text = (label: string, min: number, max: number) =>
 
 export const idSchema = z.string().min(1).max(50);
 
+const guestPhoneSchema = z
+  .string()
+  .trim()
+  .max(30, 'Túl hosszú telefonszám.')
+  .refine((value) => value.replace(/\D/g, '').length >= 9, 'Adj meg egy érvényes telefonszámot.');
+
+// Üres szövegből null lesz
+const optionalEmailSchema = z
+  .string()
+  .trim()
+  .max(254)
+  .refine((value) => value === '' || z.email().safeParse(value).success, 'Érvénytelen e-mail cím.')
+  .transform((value) => value || null);
+
 // -------------------------------------------------------------
 // Ügyféloldali igénybejelentés
 // -------------------------------------------------------------
@@ -18,17 +32,8 @@ export const appointmentSchema = z
   .object({
     mode: z.enum(['WIZARD', 'SIMPLE']),
     guestName: text('Név', 2, 100),
-    guestPhone: z
-      .string()
-      .trim()
-      .max(30, 'Túl hosszú telefonszám.')
-      .refine((value) => value.replace(/\D/g, '').length >= 9, 'Adj meg egy érvényes telefonszámot.'),
-    guestEmail: z
-      .string()
-      .trim()
-      .max(254)
-      .refine((value) => value === '' || z.email().safeParse(value).success, 'Érvénytelen e-mail cím.')
-      .transform((value) => value || null),
+    guestPhone: guestPhoneSchema,
+    guestEmail: optionalEmailSchema,
     address: text('Cím', 5, 200),
     description: z.string().trim().max(2000, 'A leírás legfeljebb 2000 karakter lehet.'),
     category: z.enum(ServiceCategory).nullable(),
@@ -71,6 +76,46 @@ export const statusSchema = z.object({
   id: idSchema,
   status: z.enum(AppointmentStatus),
 });
+
+// Jegy szerkesztése egyeztetés után. Az ügyfél leírása szándékosan nincs benne, az nem írható felül
+export const ticketUpdateSchema = z
+  .object({
+    id: idSchema,
+    guestName: text('Név', 2, 100),
+    guestPhone: guestPhoneSchema,
+    guestEmail: optionalEmailSchema,
+    address: text('Cím', 5, 200),
+    category: z.enum(ServiceCategory).nullable(),
+    adminNote: z
+      .string()
+      .trim()
+      .max(2000, 'A belső megjegyzés legfeljebb 2000 karakter lehet.')
+      .transform((value) => value || null),
+    // Az egységárat az admin felülírhatja, a katalógusár csak iránymutatás
+    items: z
+      .array(
+        z.object({
+          catalogId: idSchema,
+          quantity: z
+            .int({ error: 'A mennyiség egész szám legyen.' })
+            .min(1, 'A mennyiség legalább 1 legyen.')
+            .max(1000, 'A mennyiség legfeljebb 1000 lehet.'),
+          unitPrice: z
+            .int({ error: 'Az egységár egész szám legyen.' })
+            .min(0, 'Adj meg érvényes, nem negatív egységárat.')
+            .max(10_000_000, 'Az egységár legfeljebb 10 000 000 Ft lehet.'),
+        }),
+      )
+      .max(50, 'Legfeljebb 50 tétel lehet egy jegyen.'),
+  })
+  .superRefine((data, ctx) => {
+    const ids = data.items.map((item) => item.catalogId);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: 'custom', path: ['items'], message: 'Egy szolgáltatás csak egyszer szerepelhet a jegyen.' });
+    }
+  });
+
+export type TicketUpdateInput = z.input<typeof ticketUpdateSchema>;
 
 const UNIT_VALUES = UNITS.map((unit) => unit.value) as [Unit, ...Unit[]];
 

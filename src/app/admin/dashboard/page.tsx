@@ -17,6 +17,8 @@ export default async function AdminDashboard() {
           serviceCatalog: true, // Ezzel tudjuk meg a munka nevét és egységét (pl. m2, db)
         },
       },
+      // Az „Előzmények (n)” linkhez elég a naplóbejegyzések száma
+      _count: { select: { logs: true } },
     },
   });
 
