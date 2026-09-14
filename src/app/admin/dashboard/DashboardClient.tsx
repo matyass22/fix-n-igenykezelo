@@ -1,21 +1,27 @@
 "use client";
 
 import { useState } from 'react';
+import Link from 'next/link';
 import {
   Clock, MapPin, Phone, Mail, CheckCircle, Trash2,
   PlayCircle, Inbox, Loader, CheckCircle2,
-  RefreshCcw, ShoppingCart, Receipt
+  RefreshCcw, ShoppingCart, Receipt, Pencil, StickyNote, History
 } from 'lucide-react';
 import type { Prisma } from '@prisma/client';
 import { updateTicketStatus, deleteTicket, hardDeleteTicket } from './actions';
-import { CATEGORY_NAMES, formatPrice } from '@/lib/constants';
+import { CATEGORY_NAMES, formatDateTime, formatPrice, isTicketEditable } from '@/lib/constants';
 
-// A dashboard/page.tsx lekérdezésének pontos típusa: jegy + tételek + katalógus
+// Jegy + tételek + katalógus (a szerkesztő oldal is ezt használja)
 export type TicketWithItems = Prisma.AppointmentGetPayload<{
   include: { items: { include: { serviceCatalog: true } } };
 }>;
 
-export default function DashboardClient({ tickets }: { tickets: TicketWithItems[] }) {
+// A dashboard/page.tsx lekérdezésének pontos típusa: a fentiek + a naplóbejegyzések száma
+type DashboardTicket = Prisma.AppointmentGetPayload<{
+  include: { items: { include: { serviceCatalog: true } }; _count: { select: { logs: true } } };
+}>;
+
+export default function DashboardClient({ tickets }: { tickets: DashboardTicket[] }) {
   const [activeTab, setActiveTab] = useState('pending');
 
   const pendingTickets = tickets.filter(t => t.status === 'PENDING');
@@ -70,6 +76,8 @@ export default function DashboardClient({ tickets }: { tickets: TicketWithItems[
 
           // Végösszeg és kategóriák: kosaras jegynél a tételekből, hibabejelentésnél a megadott szakágból
           const totalPrice = ticket.items.reduce((sum, item) => sum + (item.priceAtBooking * item.quantity), 0);
+          // Az egyeztetés során változott-e a végösszeg az ügyfél által beküldötthöz képest
+          const totalChanged = ticket.originalTotal !== null && ticket.originalTotal !== totalPrice;
           const uniqueCategories = ticket.items.length > 0
             ? Array.from(new Set(ticket.items.map(i => i.serviceCatalog.category)))
             : ticket.category ? [ticket.category] : [];
@@ -121,10 +129,22 @@ export default function DashboardClient({ tickets }: { tickets: TicketWithItems[
                     {badge.text}
                   </span>
                   <p className="text-slate-500 text-xs mt-2 font-medium">
-                    {ticket.createdAt.toLocaleString('hu-HU', {
-                      year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit'
-                    })}
+                    {formatDateTime(ticket.createdAt)}
                   </p>
+                  {ticket.editedAt && (
+                    <p className="text-slate-500 text-xs mt-1 font-medium">
+                      Módosítva: {formatDateTime(ticket.editedAt)}
+                    </p>
+                  )}
+                  {ticket._count.logs > 0 && (
+                    <Link
+                      href={`/admin/jegyek/${ticket.id}#elozmenyek`}
+                      aria-label={`${ticket.guestName} jegyének előzményei (${ticket._count.logs} bejegyzés)`}
+                      className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline underline-offset-2"
+                    >
+                      <History size={14} aria-hidden="true" /> Előzmények ({ticket._count.logs})
+                    </Link>
+                  )}
                 </div>
               </div>
 
@@ -152,13 +172,21 @@ export default function DashboardClient({ tickets }: { tickets: TicketWithItems[
                         </li>
                       ))}
                     </ul>
-                    <div className="mt-4 pt-4 border-t-2 border-slate-200 flex justify-between items-center">
-                      <span className="font-bold text-slate-600 text-sm flex items-center gap-2">
-                        <Receipt size={16} aria-hidden="true" /> Kalkulált végösszeg:
-                      </span>
-                      <span className="font-black text-xl text-brand">
-                        {formatPrice(totalPrice)}
-                      </span>
+                    <div className="mt-4 pt-4 border-t-2 border-slate-200">
+                      {totalChanged && (
+                        <div className="flex justify-between items-center text-sm mb-2">
+                          <span className="text-slate-600">Eredeti becslés (ügyfél):</span>
+                          <span className="font-bold text-slate-600">{formatPrice(ticket.originalTotal!)}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between items-center">
+                        <span className="font-bold text-slate-600 text-sm flex items-center gap-2">
+                          <Receipt size={16} aria-hidden="true" /> {totalChanged ? 'Egyeztetett végösszeg:' : 'Kalkulált végösszeg:'}
+                        </span>
+                        <span className="font-black text-xl text-brand">
+                          {formatPrice(totalPrice)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -174,8 +202,29 @@ export default function DashboardClient({ tickets }: { tickets: TicketWithItems[
                 </div>
               )}
 
+              {/* Belső megjegyzés: csak az admin látja */}
+              {ticket.adminNote && (
+                <div className="mt-6 pt-6 border-t border-slate-100">
+                  <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <StickyNote size={14} aria-hidden="true" /> Belső megjegyzés:
+                  </h3>
+                  <p className="whitespace-pre-line text-slate-800 leading-relaxed bg-brand-soft p-4 rounded-xl border border-orange-200">
+                    {ticket.adminNote}
+                  </p>
+                </div>
+              )}
+
               {/* --- GOMBOK --- */}
               <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-2 justify-end">
+                {isTicketEditable(ticket.status) && (
+                  <Link
+                    href={`/admin/jegyek/${ticket.id}`}
+                    aria-label={`${ticket.guestName} jegyének szerkesztése`}
+                    className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-bold transition-colors"
+                  >
+                    <Pencil size={16} aria-hidden="true" /> Szerkesztés
+                  </Link>
+                )}
                 {ticket.status === 'PENDING' && (
                   <form action={updateTicketStatus}>
                     <input type="hidden" name="id" value={ticket.id} />
