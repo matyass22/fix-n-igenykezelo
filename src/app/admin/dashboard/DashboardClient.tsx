@@ -1,35 +1,20 @@
 "use client";
 
 import { useState } from 'react';
-import { 
-  Clock, MapPin, Phone, CheckCircle, Trash2, 
-  PlayCircle, Inbox, Loader, CheckCircle2, 
-  RefreshCcw, ShoppingCart, Receipt 
+import {
+  Clock, MapPin, Phone, Mail, CheckCircle, Trash2,
+  PlayCircle, Inbox, Loader, CheckCircle2,
+  RefreshCcw, ShoppingCart, Receipt
 } from 'lucide-react';
+import type { Prisma } from '@prisma/client';
 import { updateTicketStatus, deleteTicket, hardDeleteTicket } from './actions';
-import { Appointment, AppointmentItem, ServiceCatalog } from '@prisma/client';
+import { CATEGORY_NAMES, formatPrice } from '@/lib/constants';
 
-// 1. KIBŐVÍTETT TÍPUS: A Prisma lekérdezés alapján a jegy már tartalmazza a tételeket és a katalógust is
-export type TicketWithItems = Appointment & {
-  items: (AppointmentItem & {
-    serviceCatalog: ServiceCatalog;
-  })[];
-};
+// A dashboard/page.tsx lekérdezésének pontos típusa: jegy + tételek + katalógus
+export type TicketWithItems = Prisma.AppointmentGetPayload<{
+  include: { items: { include: { serviceCatalog: true } } };
+}>;
 
-// Kategóriák fordítása a szép megjelenítéshez
-const categoryNames: Record<string, string> = {
-  VILLANYSZERELES: 'Villanyszerelés',
-  GEPESZET_VIZ: 'Víz- és Gépészet',
-  ALPINTECHNIKA: 'Alpintechnika',
-  SZERKEZETLAKATOLAS: 'Szerkezetlakatos munkák',
-  KLIMATISZTITAS: 'Klímatisztítás',
-  HAZMESTERI_KARBANTARTAS: 'Házmesteri karbantartás',
-  KERTRENDEZES: 'Kertrendezés',
-  FELUJITAS: 'Felújítás',
-  BONTAS: 'Bontás',
-};
-
-// Várjuk az új, bővített típust
 export default function DashboardClient({ tickets }: { tickets: TicketWithItems[] }) {
   const [activeTab, setActiveTab] = useState('pending');
 
@@ -51,10 +36,6 @@ export default function DashboardClient({ tickets }: { tickets: TicketWithItems[
       case 'DELETED': return { text: 'TÖRÖLVE', color: 'bg-red-100 text-red-700' };
       default: return { text: status, color: 'bg-slate-100 text-slate-700' };
     }
-  };
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', maximumFractionDigits: 0 }).format(price);
   };
 
   return (
@@ -86,22 +67,23 @@ export default function DashboardClient({ tickets }: { tickets: TicketWithItems[
       <div className="grid grid-cols-1 gap-6">
         {displayTickets.map(ticket => {
           const badge = getStatusBadge(ticket.status);
-          
-          // 2. Kiszámoljuk a végösszeget és kigyűjtjük az egyedi kategóriákat
-          const totalPrice = ticket.items?.reduce((sum, item) => sum + (item.priceAtBooking * item.quantity), 0) || 0;
-          const uniqueCategories = Array.from(new Set(ticket.items?.map(i => i.serviceCatalog.category) || []));
+
+          // Végösszeg és kategóriák: kosaras jegynél a tételekből, hibabejelentésnél a megadott szakágból
+          const totalPrice = ticket.items.reduce((sum, item) => sum + (item.priceAtBooking * item.quantity), 0);
+          const uniqueCategories = ticket.items.length > 0
+            ? Array.from(new Set(ticket.items.map(i => i.serviceCatalog.category)))
+            : ticket.category ? [ticket.category] : [];
 
           return (
             <div key={ticket.id} className={`bg-white p-6 rounded-3xl shadow-sm border hover:shadow-md transition-shadow ${ticket.status === 'DELETED' ? 'border-red-200 opacity-75' : 'border-slate-200'}`}>
-              
+
               <div className="flex flex-col md:flex-row justify-between md:items-start gap-4">
                 <div>
-                  {/* Dinamikus Kategória Címkék a kosár alapján */}
                   <div className="flex flex-wrap gap-2 mb-3">
                     {uniqueCategories.length > 0 ? (
                       uniqueCategories.map(cat => (
                         <span key={cat} className="inline-block px-3 py-1 bg-slate-800 text-white rounded-full text-xs font-bold uppercase tracking-wider">
-                          {categoryNames[cat] || cat}
+                          {CATEGORY_NAMES[cat]}
                         </span>
                       ))
                     ) : (
@@ -110,43 +92,49 @@ export default function DashboardClient({ tickets }: { tickets: TicketWithItems[
                       </span>
                     )}
                   </div>
-                  
+
                   <h2 className={`text-xl font-bold mb-2 ${ticket.status === 'DELETED' ? 'text-slate-500 line-through' : 'text-slate-900'}`}>
                     {ticket.guestName}
                   </h2>
-                  
+
                   <div className="flex flex-col gap-1 text-sm text-slate-600">
                     <span className="flex items-center gap-2">
                       <Phone size={16} className="text-slate-400" />
                       {ticket.guestPhone}
                     </span>
+                    {ticket.guestEmail && (
+                      <span className="flex items-center gap-2">
+                        <Mail size={16} className="text-slate-400" />
+                        {ticket.guestEmail}
+                      </span>
+                    )}
                     <span className="flex items-center gap-2">
                       <MapPin size={16} className="text-slate-400" />
                       {ticket.address}
                     </span>
                   </div>
                 </div>
-                
+
                 <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-start">
                   <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold ${badge.color}`}>
                     <Clock size={16} />
                     {badge.text}
                   </span>
                   <p className="text-slate-400 text-xs mt-2 font-medium">
-                    {ticket.createdAt.toLocaleString('hu-HU', { 
-                      year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' 
+                    {ticket.createdAt.toLocaleString('hu-HU', {
+                      year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit'
                     })}
                   </p>
                 </div>
               </div>
-              
-              {/* --- ÚJ: KOSÁR MEGJELENÍTÉSE --- */}
-              {ticket.items && ticket.items.length > 0 && (
+
+              {/* --- KOSÁR MEGJELENÍTÉSE --- */}
+              {ticket.items.length > 0 && (
                 <div className="mt-6 pt-6 border-t border-slate-100">
                   <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                     <ShoppingCart size={14} /> Megrendelt szolgáltatások:
                   </h3>
-                  
+
                   <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100">
                     <ul className="space-y-3 divide-y divide-blue-100">
                       {ticket.items.map(item => (

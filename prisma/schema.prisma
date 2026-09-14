@@ -29,6 +29,21 @@ enum AppointmentStatus {
   DELETED
 }
 
+enum UserRole {
+  ADMIN
+}
+
+// -------------------------------------------------------------
+// 0. FELHASZNÁLÓK (Admin belépés)
+// -------------------------------------------------------------
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(ADMIN)
+  createdAt    DateTime @default(now())
+}
+
 // -------------------------------------------------------------
 // 1. TICKET / IGÉNY
 // -------------------------------------------------------------
@@ -36,6 +51,7 @@ model Appointment {
   id          String            @id @default(cuid())
   
   guestName   String
+  guestEmail  String?
   guestPhone  String
   address     String
   
@@ -61,7 +77,8 @@ model ServiceCatalog {
   description String?           @db.Text            
   price       Int 
   unit        String            @default("db")          
-  isActive    Boolean           @default(true) 
+  isActive    Boolean           @default(true)
+  isArchived    Boolean           @default(false) 
 
   appointmentItems AppointmentItem[]
 }

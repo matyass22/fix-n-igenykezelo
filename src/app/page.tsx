@@ -1,54 +1,11 @@
 "use client";
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
 import { 
   Zap, Snowflake, Mountain, Trees, Calculator, ArrowRight, 
-  ChevronDown, Home, Droplets, Wrench, Hammer, Paintbrush,
-  CheckCircle2, X 
+  ChevronDown, Home, Droplets, Wrench, Hammer, Paintbrush
 } from 'lucide-react';
-
-// 1. Az új lebegő értesítés komponensünk
-function SuccessNotification() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    // Ha az URL-ben ott van a siker paraméter
-    if (searchParams.get('siker') === 'igaz') {
-      setIsVisible(true);
-      
-      // Letisztítjuk az URL-t (eltüntetjük a ?siker=igaz részt), hogy ne ragadjon be
-      router.replace('/', { scroll: false });
-      
-      // 5 másodperc múlva magától eltűnik
-      const timer = setTimeout(() => setIsVisible(false), 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [searchParams, router]);
-
-  if (!isVisible) return null;
-
-  return (
-    <div className="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-50 animate-in slide-in-from-bottom-8 fade-in duration-500">
-      <div className="bg-emerald-600 text-white p-4 md:p-5 rounded-2xl shadow-2xl flex items-start md:items-center gap-4">
-        <CheckCircle2 size={28} className="text-emerald-200 flex-shrink-0" />
-        <div>
-          <h4 className="font-bold text-lg leading-tight">Sikeres beküldés!</h4>
-          <p className="text-emerald-100 text-sm mt-1">Diszpécserünk hamarosan felveszi veled a kapcsolatot.</p>
-        </div>
-        <button 
-          onClick={() => setIsVisible(false)} 
-          className="ml-2 p-1 text-emerald-200 hover:text-white hover:bg-emerald-700 rounded-lg transition-colors"
-        >
-          <X size={20} />
-        </button>
-      </div>
-    </div>
-  );
-}
 
 export default function HomePage() {
   const [openCategory, setOpenCategory] = useState<string | null>(null);
@@ -238,11 +195,6 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen bg-slate-50 flex items-center justify-center relative">
-      
-      {/* Itt hívjuk meg az értesítést. A Suspense azért kell, mert URL paramétert olvasunk ki. */}
-      <Suspense fallback={null}>
-        <SuccessNotification />
-      </Suspense>
 
       <div className="max-w-[1400px] w-full mx-auto px-6 py-12 md:py-24 grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-16 items-start">
         

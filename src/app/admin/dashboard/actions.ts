@@ -1,14 +1,17 @@
 "use server";
 
-import { PrismaClient, AppointmentStatus } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
+import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/dal';
+import { idSchema, statusSchema } from '@/lib/validation';
 
-const prisma = new PrismaClient();
-
-// 1. Státusz frissítése (Ez marad a régi)
+// 1. Státusz frissítése
 export async function updateTicketStatus(formData: FormData) {
-  const id = formData.get('id') as string;
-  const status = formData.get('status') as AppointmentStatus;
+  await requireAdmin();
+  const { id, status } = statusSchema.parse({
+    id: formData.get('id'),
+    status: formData.get('status'),
+  });
 
   await prisma.appointment.update({
     where: { id },
@@ -18,22 +21,23 @@ export async function updateTicketStatus(formData: FormData) {
   revalidatePath('/admin/dashboard');
 }
 
-// 2. MÓDOSÍTOTT: Kuka - Csak átállítja a státuszt 'DELETED'-re (Soft Delete)
+// 2. Kuka - Csak átállítja a státuszt 'DELETED'-re (Soft Delete)
 export async function deleteTicket(formData: FormData) {
-  const id = formData.get('id') as string;
+  await requireAdmin();
+  const id = idSchema.parse(formData.get('id'));
 
   await prisma.appointment.update({
     where: { id },
-    // A 'as any' most segít, amíg a TypeScript fel nem ismeri az új státuszt
-    data: { status: 'DELETED' as any }, 
+    data: { status: 'DELETED' },
   });
 
   revalidatePath('/admin/dashboard');
 }
 
-// 3. ÚJ: Végleges törlés az adatbázisból (Hard Delete)
+// 3. Végleges törlés az adatbázisból (Hard Delete)
 export async function hardDeleteTicket(formData: FormData) {
-  const id = formData.get('id') as string;
+  await requireAdmin();
+  const id = idSchema.parse(formData.get('id'));
 
   await prisma.appointment.delete({
     where: { id },
