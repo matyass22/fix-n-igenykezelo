@@ -4,7 +4,7 @@ import { useActionState } from 'react';
 import { AlertCircle, LogIn } from 'lucide-react';
 import { login } from './actions';
 
-const inputClass = "w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all";
+const inputClass = "w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-500 outline-none focus:border-brand focus:ring-2 focus:ring-brand-ring transition-all";
 
 export default function LoginForm() {
   const [state, formAction, isPending] = useActionState(login, undefined);
@@ -38,7 +38,7 @@ export default function LoginForm() {
 
       {state?.error && (
         <div role="alert" className="flex items-start gap-2 p-3 rounded-xl border border-red-200 bg-red-50 text-sm font-medium text-red-700">
-          <AlertCircle size={18} className="flex-shrink-0 mt-0.5" />
+          <AlertCircle size={18} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{state.error}</span>
         </div>
       )}
@@ -46,9 +46,9 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full flex items-center justify-center gap-2 py-3.5 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold rounded-xl shadow-md transition-all"
+        className="w-full flex items-center justify-center gap-2 py-3.5 bg-brand hover:bg-brand-hover disabled:bg-slate-300 disabled:text-slate-600 text-white font-bold rounded-xl transition-colors"
       >
-        <LogIn size={20} />
+        <LogIn size={20} aria-hidden="true" />
         {isPending ? 'Belépés...' : 'Belépés'}
       </button>
     </form>

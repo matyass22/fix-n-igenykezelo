@@ -33,9 +33,9 @@ export default async function AdminDashboard() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/admin/katalogus"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-md hover:shadow-lg transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl font-bold transition-colors"
             >
-              <ListChecks size={20} />
+              <ListChecks size={20} aria-hidden="true" />
               Árlista kezelése
             </Link>
             <LogoutButton />

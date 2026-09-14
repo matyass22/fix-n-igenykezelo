@@ -21,8 +21,9 @@ A Fix-N karbantartó cég igénybejelentő, árkalkulátor és diszpécser rends
    npm install
    ```
 2. Másold le a `.env.example` fájlt `.env` néven, és töltsd ki:
-   - `DATABASE_URL`: a Neon connection string
-   - `SESSION_SECRET`: generálás: `openssl rand -base64 32`
+   - `DATABASE_URL`: a Neon **`dev`** adatbázis-ág **pooleres** connection stringje (a hostnévben `-pooler` szerepel)
+   - `DIRECT_URL`: ugyanennek az ágnak a **pooler nélküli** connection stringje (a migrációk ezt használják)
+   - `SESSION_SECRET`: generálás: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
    - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`: az első admin fiók (a jelszó legalább 12 karakter)
 3. Adatbázis séma alkalmazása és admin létrehozása:
    ```bash
@@ -33,27 +34,40 @@ A Fix-N karbantartó cég igénybejelentő, árkalkulátor és diszpécser rends
 
 Az admin jelszó cseréje: írd át a `SEED_ADMIN_PASSWORD` értékét, és futtasd újra a `npx prisma db seed` parancsot.
 
+## Adatbázis környezetek
+
+A Neon projektben két adatbázis-ág van. Az éles ügyféladatok soha nem keverednek a fejlesztéssel.
+
+| Környezet | Git ág | Neon adatbázis-ág |
+|---|---|---|
+| Saját gép (`.env`) | bármelyik | `dev` |
+| Vercel Preview | `feature/*`, `dev` | `dev` |
+| Vercel Production | `main` | `production` (éles) |
+
+A `dev` ág az éles adatok egy másolataként jött létre. Ha friss adatokra van szükség, a Neon konzolon újra létrehozható a `production` ágból.
+
 ## Adatbázis séma módosítása
 
 A projekt migrációkat használ (`db push` helyett), így a séma minden változása visszakövethető a `prisma/migrations` mappában.
 
-```bash
-# a schema.prisma módosítása után:
-npx prisma migrate dev --name rovid_leiras
+1. A feature ágon módosítsd a `schema.prisma`-t, és hozd létre a migrációt. Ez a helyi `.env`-ben megadott **`dev`** adatbázison fut:
+   ```bash
+   npx prisma migrate dev --name rovid_leiras
+   ```
+2. Push után a Vercel Preview build a `dev` adatbázison is lefuttatja az esetleg még hiányzó migrációkat.
+3. A `dev` → `main` merge után a Production build **automatikusan lefuttatja** a migrációt az éles adatbázison (`prisma migrate deploy`, lásd `prisma/migrate-deploy.mjs`). Kézzel nincs teendő.
 
-# az éles adatbázisra:
-npx prisma migrate deploy
+Adatbázis böngésző: `npx prisma studio`
 
-# adatbázis böngésző:
-npx prisma studio
-```
+> **A migrációs parancsok a `DIRECT_URL`-t használják** (`directUrl` a `schema.prisma`-ban). A Neon pooleren (PgBouncer) keresztül a Prisma migrációs zárolása beragadhat, a pooler nélküli kapcsolaton ez nem fordul elő.
 
-> **Neon megjegyzés:** a migrációs parancsokat (`migrate dev`, `migrate deploy`, `migrate resolve`) **pooler nélküli** connection stringgel futtasd. Ehhez a hostnévből hagyd el a `-pooler` részt. A pooleren (PgBouncer) keresztül a Prisma migrációs zárolása beragadhat, és a következő migráció `P1002 … advisory lock` hibával elakad. Az alkalmazás maga maradhat a pooleres `DATABASE_URL`-en.
->
-> ```bash
-> # Git Bash:
-> DATABASE_URL="postgresql://…@ep-xxx.c-6.eu-central-1.aws.neon.tech/neondb?sslmode=require" npx prisma migrate dev --name rovid_leiras
-> ```
+### Biztonságos migrációk
+
+A migráció élesítéskor **a kód előtt** fut, ezért rövid ideig a régi kód fut az új sémán. A migráció legyen visszafelé kompatibilis:
+
+- **Hozzáadni szabad:** új tábla, új opcionális (nullable) oszlop, új oszlop alapértékkel.
+- **Törlés vagy átnevezés két élesítésben:** először az új oszlop és az azt használó kód megy ki, a régi oszlop törlése csak egy későbbi élesítésben.
+- **Kockázatos migráció előtt** a Neon konzolon készíts mentés-ágat a `production` ágból. A Neon ezen felül néhány órára visszamenőleg vissza tudja állítani az adatbázist.
 
 ## Jogosultságkezelés
 
@@ -94,23 +108,29 @@ git push -u origin feature/rovid-nev
 3. Ha jó, merge a `dev`-be.
 4. **Élesítés:** PR `dev` → `main`, majd merge. Csak ekkor kerül ki az élő oldalra.
 
-> Ha a feature ág sémát is módosít, a migrációt élesítés előtt futtasd le az éles adatbázison (`npx prisma migrate deploy`).
-
 ## Deploy (Vercel)
 
 A Vercel minden push után automatikusan buildel:
 - a `main` ágról **Production** deploy készül (élő oldal),
 - minden más ágról **Preview** deploy, saját teszt-URL-lel.
 
-A környezeti változókat a projekt beállításainál kell megadni: **Settings → Environments → Production / Preview → Environment Variables**. Szükséges: `DATABASE_URL` és `SESSION_SECRET`. A Production és a Preview kapjon külön generált `SESSION_SECRET`-et.
+A build lépései: `prisma generate` → migrációk (`prisma/migrate-deploy.mjs`, csak Vercelen) → `next build`.
 
-> **Figyelem:** ha a Preview környezet ugyanazt a `DATABASE_URL`-t kapja, mint a Production, akkor a teszt-deployok **az éles adatbázisba írnak**. Teszteléshez érdemes Neonon külön adatbázis-ágat (branch) létrehozni, és annak a connection stringjét megadni a Preview környezetnek.
+A környezeti változókat a projekt beállításainál kell megadni: **Settings → Environments → Production / Preview → Environment Variables**.
+
+| Változó | Preview | Production |
+|---|---|---|
+| `DATABASE_URL` | a `dev` ág pooleres stringje | a `production` ág pooleres stringje |
+| `DIRECT_URL` | a `dev` ág pooler nélküli stringje | a `production` ág pooler nélküli stringje |
+| `SESSION_SECRET` | külön generált érték | külön generált érték |
+
+Ha a `DIRECT_URL` hiányzik, a Vercel build érthető hibaüzenettel leáll.
 
 ## Parancsok
 
 | Parancs | Leírás |
 |---|---|
 | `npm run dev` | Fejlesztői szerver |
-| `npm run build` | Prisma kliens generálás + production build |
+| `npm run build` | Prisma kliens generálás + (Vercelen) migrációk + production build |
 | `npm run lint` | ESLint |
 | `npx tsc --noEmit` | Típusellenőrzés |
