@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
 import { submitAppointment, type SubmitResult } from './actions';
 import type { AppointmentInput } from '@/lib/validation';
 import { CATEGORY_NAMES, TOGGLE_UNITS, formatPrice } from '@/lib/constants';
+import { FloatingInput, FloatingSelect, FloatingTextarea, fieldId } from './FloatingField';
 import {
   ChevronRight,
   ChevronLeft,
@@ -23,18 +24,21 @@ import {
 type Mode = 'WIZARD' | 'SIMPLE';
 type SubmitError = Extract<SubmitResult, { ok: false }>;
 
-const inputClass = "w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all";
-const labelClass = "block text-sm font-bold text-slate-700 mb-2";
+// A hibaösszesítő linkjeihez
+const FIELD_LABELS: Record<string, string> = {
+  guestName: 'Teljes név',
+  guestPhone: 'Telefonszám',
+  guestEmail: 'E-mail',
+  address: 'Pontos cím',
+  description: 'Leírás',
+  category: 'Szakág',
+  items: 'Kiválasztott munkák',
+};
 
-function FieldError({ messages }: { messages?: string[] }) {
-  if (!messages?.length) return null;
-  return <p className="mt-1.5 text-sm font-medium text-red-600">{messages[0]}</p>;
-}
-
-export default function WizardClient({ services }: { services: ServiceCatalog[] }) {
+export default function WizardClient({ services, initialMode = 'WIZARD' }: { services: ServiceCatalog[]; initialMode?: Mode }) {
   const router = useRouter();
 
-  const [mode, setMode] = useState<Mode>('WIZARD');
+  const [mode, setMode] = useState<Mode>(initialMode);
 
   const [step, setStep] = useState(1);
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -42,6 +46,7 @@ export default function WizardClient({ services }: { services: ServiceCatalog[] 
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
   const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({});
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const errorRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState({
     guestName: '',
@@ -54,9 +59,38 @@ export default function WizardClient({ services }: { services: ServiceCatalog[] 
 
   const fieldErrors = submitError?.fieldErrors ?? {};
 
+  // Sikertelen beküldés után a hibaösszesítőre kerül a fókusz, így billentyűzettel és képernyőolvasóval is azonnal észrevehető
+  useEffect(() => {
+    if (submitError) errorRef.current?.focus();
+  }, [submitError]);
+
+  // Egy mező neve, értéke, változáskezelője és hibái egy helyen (az azonosítókat és az aria kötéseket a FloatingField adja)
+  const field = (name: keyof typeof formData) => ({
+    name,
+    value: formData[name],
+    onChange: handleInputChange,
+    errors: fieldErrors[name],
+  });
+
   const switchMode = (next: Mode) => {
     setMode(next);
     setSubmitError(null);
+  };
+
+  // Az árkalkulátorból átváltáskor a bejelentő űrlap címére kerül a fókusz, így látszik, hol folytatódik az oldal
+  const simpleHeadingRef = useRef<HTMLHeadingElement>(null);
+  const focusSimpleHeading = useRef(false);
+
+  useEffect(() => {
+    if (mode === 'SIMPLE' && focusSimpleHeading.current) {
+      focusSimpleHeading.current = false;
+      simpleHeadingRef.current?.focus();
+    }
+  }, [mode]);
+
+  const openSimpleReport = () => {
+    focusSimpleHeading.current = true;
+    switchMode('SIMPLE');
   };
 
   const updateQuantity = (id: string, delta: number) => {
@@ -136,62 +170,94 @@ export default function WizardClient({ services }: { services: ServiceCatalog[] 
     setIsSubmitting(false);
   };
 
+  const errorEntries = Object.entries(fieldErrors).filter(([, messages]) => messages?.length);
+
+  // Fókuszálható hibaösszesítő: minden hibás mezőre linkkel, a mezők alatti hibák mellett
   const errorBanner = submitError && (
-    <div className="flex items-start gap-3 p-4 rounded-xl border border-red-200 bg-red-50 text-sm font-medium text-red-700">
-      <AlertCircle size={20} className="flex-shrink-0" />
-      <span>{submitError.message}</span>
+    <div
+      ref={errorRef}
+      role="alert"
+      tabIndex={-1}
+      className="p-4 rounded-xl border border-red-200 bg-red-50 text-sm text-red-700"
+    >
+      <div className="flex items-start gap-3 font-medium">
+        <AlertCircle size={20} className="flex-shrink-0" aria-hidden="true" />
+        <span>{submitError.message}</span>
+      </div>
+      {errorEntries.length > 0 && (
+        <ul className="mt-2 ml-8 list-disc space-y-1">
+          {errorEntries.map(([name, messages]) => (
+            <li key={name}>
+              {name === 'items' ? (
+                <span>{FIELD_LABELS[name]}: {messages?.[0]}</span>
+              ) : (
+                <a href={`#${fieldId(name)}`} className="underline hover:no-underline">
+                  {FIELD_LABELS[name] ?? name}: {messages?.[0]}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
+
+  const stepClass = (n: number) => `flex items-center gap-2 ${step >= n ? 'text-orange-300' : 'text-slate-300'}`;
+  const stepNumberClass = (n: number) => `w-8 h-8 rounded-full flex items-center justify-center font-bold ${step >= n ? 'bg-brand text-white' : 'bg-slate-700'}`;
 
   return (
     <div>
       <div className="flex justify-center mb-8">
         <div className="bg-slate-200/70 p-1.5 rounded-2xl inline-flex flex-col sm:flex-row gap-1">
           <button
+            type="button"
             onClick={() => switchMode('WIZARD')}
+            aria-pressed={mode === 'WIZARD'}
             className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all ${
-              mode === 'WIZARD' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+              mode === 'WIZARD' ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <ShoppingCart size={18} />
+            <ShoppingCart size={18} aria-hidden="true" />
             Árkalkulátor és Megrendelés
           </button>
           <button
+            type="button"
             onClick={() => switchMode('SIMPLE')}
+            aria-pressed={mode === 'SIMPLE'}
             className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all ${
-              mode === 'SIMPLE' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+              mode === 'SIMPLE' ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <MessageSquare size={18} />
+            <MessageSquare size={18} aria-hidden="true" />
             Általános Hibabejelentés
           </button>
         </div>
       </div>
 
       {mode === 'WIZARD' && (
-        <div className="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden relative animate-in fade-in zoom-in-95 duration-300">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative animate-fade-in">
 
-          <div className="bg-slate-800 p-6 flex justify-between items-center text-white relative z-20">
-            <div className={`flex items-center gap-2 ${step >= 1 ? 'text-blue-400' : 'text-slate-500'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${step >= 1 ? 'bg-blue-500 text-white' : 'bg-slate-700'}`}>1</div>
+          <ol aria-label="Megrendelés lépései" className="bg-slate-800 p-6 flex justify-between items-center text-white relative z-20">
+            <li className={stepClass(1)} aria-current={step === 1 ? 'step' : undefined}>
+              <span className={stepNumberClass(1)}>1</span>
               <span className="hidden sm:inline font-medium">Szolgáltatások</span>
-            </div>
-            <div className="flex-1 h-px bg-slate-700 mx-4"></div>
-            <div className={`flex items-center gap-2 ${step >= 2 ? 'text-blue-400' : 'text-slate-500'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${step >= 2 ? 'bg-blue-500 text-white' : 'bg-slate-700'}`}>2</div>
+            </li>
+            <li className="flex-1 h-px bg-slate-700 mx-4" aria-hidden="true"></li>
+            <li className={stepClass(2)} aria-current={step === 2 ? 'step' : undefined}>
+              <span className={stepNumberClass(2)}>2</span>
               <span className="hidden sm:inline font-medium">Adatok</span>
-            </div>
-            <div className="flex-1 h-px bg-slate-700 mx-4"></div>
-            <div className={`flex items-center gap-2 ${step >= 3 ? 'text-blue-400' : 'text-slate-500'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${step >= 3 ? 'bg-blue-500 text-white' : 'bg-slate-700'}`}>3</div>
+            </li>
+            <li className="flex-1 h-px bg-slate-700 mx-4" aria-hidden="true"></li>
+            <li className={stepClass(3)} aria-current={step === 3 ? 'step' : undefined}>
+              <span className={stepNumberClass(3)}>3</span>
               <span className="hidden sm:inline font-medium">Összegzés</span>
-            </div>
-          </div>
+            </li>
+          </ol>
 
           <div className="p-4 md:p-8">
 
             {step === 1 && (
-              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <div className="animate-rise-in">
                 <h2 className="text-2xl font-bold text-slate-800 mb-6 px-2">Mire lenne szükséged?</h2>
 
                 <div className="flex flex-col lg:flex-row gap-8 relative">
@@ -199,66 +265,94 @@ export default function WizardClient({ services }: { services: ServiceCatalog[] 
                   {/* pb-36 mobilon, hogy a kosár ne takarja ki a legalsó elemet */}
                   <div className="lg:w-2/3 space-y-4 pb-36 lg:pb-0">
                     {Object.entries(groupedServices).map(([category, items]) => {
-                      const isOpen = openCategories[category];
+                      const isOpen = !!openCategories[category];
+                      const panelId = `szolgaltatasok-${category}`;
                       const itemsInThisCategory = items.reduce((sum, item) => sum + (cart[item.id] || 0), 0);
 
                       return (
                         <div key={category} className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm">
-                          <button onClick={() => toggleCategory(category)} className="w-full flex items-center justify-between p-5 bg-slate-50 hover:bg-slate-100 transition-colors">
-                            <div className="flex items-center gap-3">
-                              <h3 className="text-lg font-extrabold text-slate-900">{CATEGORY_NAMES[category as ServiceCategory] ?? category}</h3>
-                              {itemsInThisCategory > 0 && <span className="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded-full">{itemsInThisCategory} db</span>}
-                            </div>
-                            <div className="text-slate-500">{isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}</div>
-                          </button>
+                          <h3>
+                            <button
+                              type="button"
+                              onClick={() => toggleCategory(category)}
+                              aria-expanded={isOpen}
+                              aria-controls={panelId}
+                              className="w-full flex items-center justify-between p-5 bg-slate-50 hover:bg-slate-100 transition-colors"
+                            >
+                              <span className="flex items-center gap-3">
+                                <span className="text-lg font-extrabold text-slate-900">{CATEGORY_NAMES[category as ServiceCategory] ?? category}</span>
+                                {itemsInThisCategory > 0 && <span className="bg-brand text-white text-xs font-bold px-2 py-1 rounded-full">{itemsInThisCategory} db</span>}
+                              </span>
+                              <span className="text-slate-500" aria-hidden="true">{isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}</span>
+                            </button>
+                          </h3>
 
                           {isOpen && (
-                            <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-200 bg-white">
+                            <div id={panelId} className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-200 bg-white">
                               {items.map((item) => {
                                 const quantity = cart[item.id] || 0;
                                 const isToggleUnit = TOGGLE_UNITS.includes(item.unit);
 
                                 return (
-                                  <div key={item.id} className={`p-4 rounded-2xl border-2 transition-all ${quantity > 0 ? 'border-blue-500 bg-blue-50/30' : 'border-slate-100 bg-white hover:border-slate-300'}`}>
+                                  <div key={item.id} className={`p-4 rounded-2xl border-2 transition-all ${quantity > 0 ? 'border-brand bg-brand-soft' : 'border-slate-100 bg-white hover:border-slate-300'}`}>
                                     <div className="flex flex-col h-full justify-between gap-4">
                                       <div>
                                         <h4 className="font-bold text-slate-800 leading-tight">{item.name}</h4>
                                         {item.description && <p className="text-xs text-slate-500 mt-1">{item.description}</p>}
-                                        <p className="text-blue-600 font-extrabold mt-2">{formatPrice(item.price)} <span className="text-sm font-medium text-slate-500">/ {item.unit}</span></p>
+                                        <p className="text-brand font-extrabold mt-2">{formatPrice(item.price)} <span className="text-sm font-medium text-slate-500">/ {item.unit}</span></p>
                                       </div>
 
                                       <div className="mt-auto pt-2">
                                         {isToggleUnit ? (
                                           <button
+                                            type="button"
                                             onClick={() => setExactQuantity(item.id, quantity > 0 ? 0 : 1)}
+                                            aria-pressed={quantity > 0}
                                             className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold transition-all ${
                                               quantity > 0
-                                                ? 'bg-blue-600 text-white shadow-md hover:bg-blue-700'
+                                                ? 'bg-brand text-white hover:bg-brand-hover'
                                                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                             }`}
                                           >
+                                            <span className="sr-only">{item.name}: </span>
                                             {quantity > 0 ? (
-                                              <><CheckCircle size={18} /> Kiválasztva</>
+                                              <><CheckCircle size={18} aria-hidden="true" /> Kiválasztva</>
                                             ) : (
-                                              <><Plus size={18} /> Hozzáadás</>
+                                              <><Plus size={18} aria-hidden="true" /> Hozzáadás</>
                                             )}
                                           </button>
                                         ) : (
                                           <div className="flex items-center justify-between bg-slate-100 rounded-lg p-1">
-                                            <button onClick={() => updateQuantity(item.id, -1)} className="p-2 bg-white text-slate-600 hover:text-red-600 rounded-md shadow-sm transition-colors"><Minus size={18} /></button>
+                                            <button
+                                              type="button"
+                                              onClick={() => updateQuantity(item.id, -1)}
+                                              aria-label={`${item.name}: eggyel kevesebb`}
+                                              className="p-2.5 bg-white text-slate-600 hover:text-red-600 rounded-md shadow-sm transition-colors"
+                                            >
+                                              <Minus size={18} aria-hidden="true" />
+                                            </button>
                                             <input
                                               type="number"
+                                              inputMode="numeric"
                                               min="0"
                                               max="1000"
                                               value={quantity === 0 ? '' : quantity}
                                               placeholder="0"
+                                              aria-label={`${item.name} mennyisége`}
                                               onChange={(e) => {
                                                 const val = parseInt(e.target.value, 10);
                                                 setExactQuantity(item.id, isNaN(val) ? 0 : Math.min(val, 1000));
                                               }}
-                                              className="w-16 text-center font-bold text-slate-800 bg-transparent outline-none placeholder:text-slate-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                              className="w-16 text-center font-bold text-slate-800 bg-transparent rounded outline-none focus-visible:ring-2 focus-visible:ring-brand placeholder:text-slate-600 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                             />
-                                            <button onClick={() => updateQuantity(item.id, 1)} className="p-2 bg-white text-slate-600 hover:text-blue-600 rounded-md shadow-sm transition-colors"><Plus size={18} /></button>
+                                            <button
+                                              type="button"
+                                              onClick={() => updateQuantity(item.id, 1)}
+                                              aria-label={`${item.name}: eggyel több`}
+                                              className="p-2.5 bg-white text-slate-600 hover:text-brand rounded-md shadow-sm transition-colors"
+                                            >
+                                              <Plus size={18} aria-hidden="true" />
+                                            </button>
                                           </div>
                                         )}
                                       </div>
@@ -271,48 +365,72 @@ export default function WizardClient({ services }: { services: ServiceCatalog[] 
                         </div>
                       );
                     })}
+
+                    {/* Aki nem találja a munkát a listában, ne ragadjon itt: átvált a hibabejelentésre */}
+                    <p className="px-2 pt-2 text-slate-600">
+                      Nem találod, amire szükséged van?{' '}
+                      <button
+                        type="button"
+                        onClick={openSimpleReport}
+                        className="font-bold text-brand underline underline-offset-4 hover:text-brand-hover"
+                      >
+                        Küldj általános hibabejelentést
+                      </button>
+                    </p>
                   </div>
 
                   {/*  A kosár telefonos nézeten */}
                   <div className="lg:w-1/3">
-                    <div suppressHydrationWarning className="sticky bottom-4 lg:bottom-auto lg:top-6 z-30 bg-white border-2 border-blue-100 rounded-2xl shadow-2xl overflow-hidden">
-                      <div onClick={() => setIsCartOpen(!isCartOpen)} className="bg-blue-600 p-5 text-white flex justify-between items-center cursor-pointer hover:bg-blue-700 transition-colors">
-                        <div className="flex items-center gap-2">
-                          <ShoppingCart size={22} />
+                    {/* A kosár változását a képernyőolvasó egész mondatként jelenti be */}
+                    <p className="sr-only" aria-live="polite">
+                      Kosár: {totalItems} tétel, összesen {formatPrice(totalPrice)}
+                    </p>
+                    <div suppressHydrationWarning className="sticky bottom-4 lg:bottom-auto lg:top-6 z-30 bg-white border border-slate-200 rounded-2xl shadow-lg lg:shadow-sm overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setIsCartOpen(!isCartOpen)}
+                        aria-expanded={isCartOpen}
+                        aria-controls="kosar-tartalom"
+                        className="w-full bg-slate-800 p-5 text-white flex justify-between items-center hover:bg-slate-900 transition-colors text-left"
+                      >
+                        <span className="flex items-center gap-2">
+                          <ShoppingCart size={22} aria-hidden="true" />
                           <span className="font-bold text-lg">Kosár ({totalItems})</span>
-                        </div>
-                        <div className="flex items-center gap-3">
+                        </span>
+                        <span className="flex items-center gap-3">
                           <span className="font-extrabold text-lg">{formatPrice(totalPrice)}</span>
-                          {isCartOpen ? <ChevronUp size={22} /> : <ChevronDown size={22} />}
-                        </div>
+                          <span aria-hidden="true">{isCartOpen ? <ChevronUp size={22} /> : <ChevronDown size={22} />}</span>
+                        </span>
+                      </button>
+
+                      <div id="kosar-tartalom">
+                        {isCartOpen && totalItems > 0 && (
+                          <div className="max-h-64 overflow-y-auto bg-slate-50 border-b border-slate-200">
+                            <ul className="p-4 space-y-3 divide-y divide-slate-200">
+                              {Object.entries(cart).map(([id, quantity]) => {
+                                const service = services.find(s => s.id === id)!;
+                                return (
+                                  <li key={id} className="pt-3 first:pt-0 flex justify-between items-start text-sm">
+                                    <div className="flex-1 pr-4">
+                                      <p className="font-bold text-slate-800 leading-tight">{service.name}</p>
+                                      <p className="text-slate-500 text-xs mt-0.5">{quantity} x {formatPrice(service.price)}</p>
+                                    </div>
+                                    <div className="font-extrabold text-brand whitespace-nowrap">{formatPrice(service.price * quantity)}</div>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        )}
+
+                        {isCartOpen && totalItems === 0 && (
+                          <div className="p-6 text-center text-slate-500 text-sm font-medium bg-slate-50 border-b border-slate-200">A kosarad jelenleg üres.</div>
+                        )}
                       </div>
 
-                      {isCartOpen && totalItems > 0 && (
-                        <div className="max-h-64 overflow-y-auto bg-slate-50 border-b border-slate-200">
-                          <div className="p-4 space-y-3 divide-y divide-slate-200">
-                            {Object.entries(cart).map(([id, quantity]) => {
-                              const service = services.find(s => s.id === id)!;
-                              return (
-                                <div key={id} className="pt-3 first:pt-0 flex justify-between items-start text-sm">
-                                  <div className="flex-1 pr-4">
-                                    <p className="font-bold text-slate-800 leading-tight">{service.name}</p>
-                                    <p className="text-slate-500 text-xs mt-0.5">{quantity} x {formatPrice(service.price)}</p>
-                                  </div>
-                                  <div className="font-extrabold text-blue-600 whitespace-nowrap">{formatPrice(service.price * quantity)}</div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {isCartOpen && totalItems === 0 && (
-                        <div className="p-6 text-center text-slate-500 text-sm font-medium bg-slate-50 border-b border-slate-200">A kosarad jelenleg üres.</div>
-                      )}
-
                       <div className="p-4 bg-white">
-                        <button onClick={() => setStep(2)} disabled={totalItems === 0} className={`w-full flex items-center justify-center gap-2 py-4 rounded-xl font-bold text-lg transition-all ${totalItems === 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-md'}`}>
-                          Tovább <ChevronRight size={20} />
+                        <button type="button" onClick={() => setStep(2)} disabled={totalItems === 0} className={`w-full flex items-center justify-center gap-2 py-4 rounded-xl font-bold text-lg transition-all ${totalItems === 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-brand hover:bg-brand-hover text-white'}`}>
+                          Tovább <ChevronRight size={20} aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -323,73 +441,53 @@ export default function WizardClient({ services }: { services: ServiceCatalog[] 
             )}
 
             {step === 2 && (
-              <div className="space-y-6 animate-in fade-in slide-in-from-right-8 duration-500 max-w-2xl mx-auto">
+              <div className="space-y-6 animate-rise-in max-w-2xl mx-auto">
                 <div className="flex items-center gap-3 text-slate-800 mb-6">
-                  <User size={28} className="text-blue-600" />
+                  <User size={28} className="text-brand" aria-hidden="true" />
                   <h2 className="text-2xl font-bold">Kapcsolattartási adatok</h2>
                 </div>
                 {errorBanner}
-                <div className="grid grid-cols-1 gap-6">
-                  <div>
-                    <label className={labelClass}>Teljes név *</label>
-                    <input type="text" name="guestName" value={formData.guestName} onChange={handleInputChange} required placeholder="pl. Kiss Gábor" className={inputClass} />
-                    <FieldError messages={fieldErrors.guestName} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Email *</label>
-                    <input type="email" name="guestEmail" value={formData.guestEmail} onChange={handleInputChange} required placeholder="pl. kiss.gabor@example.com" className={inputClass} />
-                    <FieldError messages={fieldErrors.guestEmail} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Telefonszám *</label>
-                    <input type="tel" name="guestPhone" value={formData.guestPhone} onChange={handleInputChange} required placeholder="+36 30 123 4567" className={inputClass} />
-                    <FieldError messages={fieldErrors.guestPhone} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Pontos cím *</label>
-                    <input type="text" name="address" value={formData.address} onChange={handleInputChange} required placeholder="Irányítószám, Település, Utca, Házszám" className={inputClass} />
-                    <FieldError messages={fieldErrors.address} />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Egyéb megjegyzés a hibához (Opcionális)</label>
-                    <textarea name="description" value={formData.description} onChange={handleInputChange} rows={3} placeholder="Mikor kereshetjük? Van-e valamilyen speciális körülmény?" className={`${inputClass} resize-none`}></textarea>
-                    <FieldError messages={fieldErrors.description} />
-                  </div>
+                <div className="grid grid-cols-1 gap-5">
+                  <FloatingInput {...field('guestName')} label="Teljes név" type="text" autoComplete="name" required />
+                  <FloatingInput {...field('guestEmail')} label="E-mail" type="email" autoComplete="email" required />
+                  <FloatingInput {...field('guestPhone')} label="Telefonszám" type="tel" autoComplete="tel" required hint="Például: +36 30 123 4567" />
+                  <FloatingInput {...field('address')} label="Pontos cím" type="text" autoComplete="street-address" required hint="Irányítószám, település, utca, házszám" />
+                  <FloatingTextarea {...field('description')} label="Megjegyzés (opcionális)" rows={3} hint="Mikor kereshetjük? Van-e valamilyen speciális körülmény?" />
                 </div>
                 <div className="mt-8 flex justify-between">
-                  <button onClick={() => setStep(1)} className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">
-                    <ChevronLeft size={20} /> Vissza
+                  <button type="button" onClick={() => setStep(1)} className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">
+                    <ChevronLeft size={20} aria-hidden="true" /> Vissza
                   </button>
-                  <button onClick={() => setStep(3)} disabled={!formData.guestName || !formData.guestEmail || !formData.guestPhone || !formData.address} className="flex items-center gap-2 px-8 py-3 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-md transition-all">
-                    Összegzés <ChevronRight size={20} />
+                  <button type="button" onClick={() => setStep(3)} disabled={!formData.guestName || !formData.guestEmail || !formData.guestPhone || !formData.address} className="flex items-center gap-2 px-8 py-3 rounded-xl font-bold text-white bg-brand hover:bg-brand-hover disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed transition-all">
+                    Összegzés <ChevronRight size={20} aria-hidden="true" />
                   </button>
                 </div>
               </div>
             )}
 
             {step === 3 && (
-              <div className="space-y-8 animate-in fade-in slide-in-from-right-8 duration-500 max-w-4xl mx-auto">
+              <div className="space-y-8 animate-rise-in max-w-4xl mx-auto">
                 <div className="flex items-center gap-3 text-slate-800 mb-6">
-                  <CheckCircle size={28} className="text-blue-600" />
+                  <CheckCircle size={28} className="text-brand" aria-hidden="true" />
                   <h2 className="text-2xl font-bold">Rendelés áttekintése</h2>
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200">
                     <h3 className="font-bold text-slate-800 mb-4 border-b border-slate-200 pb-2">Kiválasztott munkák</h3>
-                    <div className="space-y-4 mb-6">
+                    <ul className="space-y-4 mb-6">
                       {Object.entries(cart).map(([id, quantity]) => {
                         const service = services.find(s => s.id === id)!;
                         return (
-                          <div key={id} className="flex justify-between text-sm">
+                          <li key={id} className="flex justify-between text-sm">
                             <span className="text-slate-700"><span className="font-bold">{quantity}x</span> {service.name}</span>
                             <span className="font-bold text-slate-900">{formatPrice(service.price * quantity)}</span>
-                          </div>
+                          </li>
                         );
                       })}
-                    </div>
+                    </ul>
                     <div className="flex justify-between items-end border-t border-slate-200 pt-4">
                       <span className="font-bold text-slate-600">Fizetendő összesen:</span>
-                      <span className="text-2xl font-extrabold text-blue-600">{formatPrice(totalPrice)}</span>
+                      <span className="text-2xl font-extrabold text-brand">{formatPrice(totalPrice)}</span>
                     </div>
                   </div>
                   <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200">
@@ -405,11 +503,11 @@ export default function WizardClient({ services }: { services: ServiceCatalog[] 
                 </div>
                 {errorBanner}
                 <div className="mt-8 flex justify-between items-center">
-                  <button onClick={() => setStep(2)} className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">
-                    <ChevronLeft size={20} /> Vissza
+                  <button type="button" onClick={() => setStep(2)} className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">
+                    <ChevronLeft size={20} aria-hidden="true" /> Vissza
                   </button>
-                  <button onClick={handleSubmit} disabled={isSubmitting} className="flex items-center gap-2 px-10 py-4 rounded-xl font-bold text-lg text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 shadow-lg shadow-emerald-200 transition-all">
-                    {isSubmitting ? 'Feldolgozás...' : 'Megrendelés véglegesítése'} <CheckCircle size={20} />
+                  <button type="button" onClick={handleSubmit} disabled={isSubmitting} className="flex items-center gap-2 px-10 py-4 rounded-xl font-bold text-lg text-white bg-brand hover:bg-brand-hover disabled:bg-slate-300 disabled:text-slate-600 transition-all">
+                    {isSubmitting ? 'Feldolgozás...' : 'Megrendelés véglegesítése'} <CheckCircle size={20} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -419,66 +517,44 @@ export default function WizardClient({ services }: { services: ServiceCatalog[] 
       )}
 
       {mode === 'SIMPLE' && (
-        <div className="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden relative p-6 md:p-10 animate-in fade-in zoom-in-95 duration-300 max-w-3xl mx-auto">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative p-6 md:p-10 animate-fade-in max-w-3xl mx-auto">
 
           <div className="flex items-start gap-4 text-slate-800 mb-8 border-b border-slate-100 pb-6">
-            <div className="bg-amber-100 text-amber-600 p-3 rounded-2xl">
-              <AlertCircle size={28} />
+            <div className="bg-brand-soft text-brand p-3 rounded-xl">
+              <AlertCircle size={28} aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold">Általános Hibabejelentés</h2>
+              <h2 ref={simpleHeadingRef} tabIndex={-1} className="text-2xl font-bold scroll-mt-6">Általános Hibabejelentés</h2>
               <p className="text-slate-500 mt-1 text-sm md:text-base">
                 Nem tudja pontosan beazonosítani a hibát? Semmi gond! Írja le nekünk minél részletesebben a problémát, adja meg az adatait, és munkatársunk hamarosan felveszi Önnel a kapcsolatot a megoldással.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className={labelClass}>Teljes név *</label>
-              <input type="text" name="guestName" value={formData.guestName} onChange={handleInputChange} required placeholder="pl. Kiss Gábor" className={inputClass} />
-              <FieldError messages={fieldErrors.guestName} />
-            </div>
-            <div>
-              <label className={labelClass}>Telefonszám *</label>
-              <input type="tel" name="guestPhone" value={formData.guestPhone} onChange={handleInputChange} required placeholder="+36 30 123 4567" className={inputClass} />
-              <FieldError messages={fieldErrors.guestPhone} />
-            </div>
-            <div>
-              <label className={labelClass}>E-mail (Opcionális)</label>
-              <input type="email" name="guestEmail" value={formData.guestEmail} onChange={handleInputChange} placeholder="pl. kiss.gabor@example.com" className={inputClass} />
-              <FieldError messages={fieldErrors.guestEmail} />
-            </div>
-            <div>
-              <label className={labelClass}>Szakág (Opcionális)</label>
-              <select name="category" value={formData.category} onChange={handleInputChange} className={inputClass}>
-                <option value="">Nem tudom / egyéb</option>
-                {Object.entries(CATEGORY_NAMES).map(([key, label]) => (
-                  <option key={key} value={key}>{label}</option>
-                ))}
-              </select>
-            </div>
-            <div className="md:col-span-2">
-              <label className={labelClass}>Pontos cím *</label>
-              <input type="text" name="address" value={formData.address} onChange={handleInputChange} required placeholder="Irányítószám, Település, Utca, Házszám" className={inputClass} />
-              <FieldError messages={fieldErrors.address} />
-            </div>
-            <div className="md:col-span-2">
-              <label className={labelClass}>Probléma részletes leírása *</label>
-              <textarea name="description" value={formData.description} onChange={handleInputChange} required rows={5} placeholder="Kérlek írd le, mit tapasztaltál, mi nem működik..." className={`${inputClass} resize-none`}></textarea>
-              <FieldError messages={fieldErrors.description} />
-            </div>
-          </div>
+          {errorBanner && <div className="mb-6">{errorBanner}</div>}
 
-          {errorBanner && <div className="mt-6">{errorBanner}</div>}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <FloatingInput {...field('guestName')} label="Teljes név" type="text" autoComplete="name" required />
+            <FloatingInput {...field('guestPhone')} label="Telefonszám" type="tel" autoComplete="tel" required hint="Például: +36 30 123 4567" />
+            <FloatingInput {...field('guestEmail')} label="E-mail (opcionális)" type="email" autoComplete="email" />
+            <FloatingSelect {...field('category')} label="Szakág (opcionális)">
+              <option value="">Nem tudom / egyéb</option>
+              {Object.entries(CATEGORY_NAMES).map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </FloatingSelect>
+            <FloatingInput {...field('address')} className="md:col-span-2" label="Pontos cím" type="text" autoComplete="street-address" required hint="Irányítószám, település, utca, házszám" />
+            <FloatingTextarea {...field('description')} className="md:col-span-2" label="Probléma részletes leírása" rows={5} required hint="Írd le, mit tapasztaltál, mi nem működik." />
+          </div>
 
           <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row justify-end items-center gap-4">
             <button
+              type="button"
               onClick={handleSubmit}
               disabled={isSubmitting || !formData.guestName || !formData.guestPhone || !formData.address || !formData.description}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-10 py-4 rounded-xl font-bold text-lg text-white bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed shadow-md transition-all"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-10 py-4 rounded-xl font-bold text-lg text-white bg-brand hover:bg-brand-hover disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed transition-all"
             >
-              {isSubmitting ? 'Küldés folyamatban...' : 'Hibabejelentés elküldése'} <CheckCircle size={20} />
+              {isSubmitting ? 'Küldés folyamatban...' : 'Hibabejelentés elküldése'} <CheckCircle size={20} aria-hidden="true" />
             </button>
           </div>
         </div>
