@@ -4,11 +4,11 @@ import { CheckCircle, ArrowLeft } from 'lucide-react';
 export default function SuccessPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-8 text-center animate-in zoom-in-95 duration-500">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center animate-fade-in">
         
         <div className="flex justify-center mb-6">
-          <div className="bg-emerald-100 text-emerald-600 p-4 rounded-full">
-            <CheckCircle size={64} />
+          <div className="bg-emerald-100 text-emerald-700 p-4 rounded-full">
+            <CheckCircle size={64} aria-hidden="true" />
           </div>
         </div>
 
@@ -25,7 +25,7 @@ export default function SuccessPage() {
           href="/" 
           className="inline-flex items-center justify-center gap-2 w-full py-4 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition-colors"
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft size={20} aria-hidden="true" />
           Vissza a főoldalra
         </Link>
       </div>

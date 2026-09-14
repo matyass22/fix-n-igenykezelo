@@ -18,10 +18,10 @@ export default function AdminError({
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-8 text-center">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
         <div className="flex justify-center mb-6">
           <div className="bg-red-100 text-red-600 p-4 rounded-full">
-            <AlertCircle size={40} />
+            <AlertCircle size={40} aria-hidden="true" />
           </div>
         </div>
 
@@ -29,14 +29,15 @@ export default function AdminError({
         <p className="text-slate-600 mb-6 leading-relaxed">
           Lehet, hogy hibás adat került az űrlapba, vagy átmeneti hiba történt. Ellenőrizd a megadott értékeket, és próbáld újra.
         </p>
-        {error.digest && <p className="text-xs text-slate-400 mb-6">Hibakód: {error.digest}</p>}
+        {error.digest && <p className="text-xs text-slate-500 mb-6">Hibakód: {error.digest}</p>}
 
         <div className="flex flex-col sm:flex-row gap-3">
           <button
+            type="button"
             onClick={() => retry()}
-            className="flex-1 inline-flex items-center justify-center gap-2 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors"
+            className="flex-1 inline-flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-hover text-white font-bold rounded-xl transition-colors"
           >
-            <RotateCcw size={18} />
+            <RotateCcw size={18} aria-hidden="true" />
             Újrapróbálás
           </button>
           <Link
