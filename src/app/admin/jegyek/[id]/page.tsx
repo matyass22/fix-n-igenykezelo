@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
 import TicketEditForm from './TicketEditForm';
 import TicketHistory from './TicketHistory';
+import { dashboardHref } from '../../dashboard/tabs';
 
 export const metadata: Metadata = {
   title: 'Jegy',
@@ -56,7 +57,7 @@ export default async function TicketEditPage({ params }: PageProps<'/admin/jegye
           </>
         }
         actions={
-          <Link href="/admin/dashboard" className={buttonClasses({ variant: 'secondary' })}>
+          <Link href={dashboardHref(ticket.status)} className={buttonClasses({ variant: 'secondary' })}>
             <ArrowLeft size={18} aria-hidden="true" />
             Vissza a pultra
           </Link>
