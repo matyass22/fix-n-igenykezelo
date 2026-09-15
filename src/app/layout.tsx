@@ -1,33 +1,38 @@
 import type { Metadata } from "next";
-import { Lexend, Source_Sans_3 } from "next/font/google";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 
-// Címsorok
-const lexend = Lexend({
-  variable: "--font-lexend",
+// Szövegtörzs és kezelőfelület
+const barlow = Barlow({
+  variable: "--font-barlow",
   subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-// Szövegtörzs
-const sourceSans = Source_Sans_3({
-  variable: "--font-source-sans",
+// Címsorok és a FIX-N felirat (a szórólap keskeny, vastag nagybetűihez illik)
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
   subsets: ["latin", "latin-ext"],
+  weight: ["600", "700", "800"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Fix-N Karbantartás",
-  description: "Villanyszerelés, gépészet, alpintechnika, klímatisztítás és egyéb karbantartási munkák – online árkalkulátorral és hibabejelentéssel.",
+  title: {
+    template: "%s | Fix-N Karbantartás",
+    default: "Fix-N Karbantartás | Megoldás egy helyen",
+  },
+  description: "Villanyszerelés, víz- és gépészeti munkák, alpin munkák, klímatisztítás és egyéb karbantartás Kecskeméten és környékén, online árkalkulátorral és hibabejelentéssel.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="hu"
-      className={`${lexend.variable} ${sourceSans.variable} h-full antialiased`}
+      className={`${barlow.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-700">{children}</body>
+      <body className="min-h-full flex flex-col bg-white text-slate-700">{children}</body>
     </html>
   );
 }

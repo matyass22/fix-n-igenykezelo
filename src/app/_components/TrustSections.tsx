@@ -153,7 +153,7 @@ export function ContactFooter() {
             <ul className="mt-8 space-y-4">
               {items.map(({ icon: Icon, label, value, href }) => (
                 <li key={label} className="flex items-start gap-3">
-                  <Icon size={22} className="flex-shrink-0 mt-0.5 text-orange-400" aria-hidden="true" />
+                  <Icon size={22} className="flex-shrink-0 mt-0.5 text-brand-ring" aria-hidden="true" />
                   <div>
                     <p className="text-sm text-slate-400">{label}</p>
                     {href ? (

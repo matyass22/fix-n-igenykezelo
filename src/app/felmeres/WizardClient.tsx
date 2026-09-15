@@ -202,7 +202,7 @@ export default function WizardClient({ services, initialMode = 'WIZARD' }: { ser
     </div>
   );
 
-  const stepClass = (n: number) => `flex items-center gap-2 ${step >= n ? 'text-orange-300' : 'text-slate-300'}`;
+  const stepClass = (n: number) => `flex items-center gap-2 ${step >= n ? 'text-brand-ring' : 'text-slate-300'}`;
   const stepNumberClass = (n: number) => `w-8 h-8 rounded-full flex items-center justify-center font-bold ${step >= n ? 'bg-brand text-white' : 'bg-slate-700'}`;
 
   return (

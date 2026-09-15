@@ -1,6 +1,7 @@
-// A főoldal bizalmi blokkjainak adatai. Csak valós adat kerüljön ide!
+// A cég adatai és a főoldal bizalmi blokkjai. Csak valós adat kerüljön ide!
 // Üres mező vagy üres lista esetén élesben (Production) a blokk nem jelenik meg,
 // fejlesztéskor és a dev előnézeten pedig helyőrző mutatja a helyét.
+// Forrás: a cég szórólapja (public/fixn_logo.jpg).
 
 export type CompanyStat = {
   value: string;
@@ -22,6 +23,10 @@ export type CompanyCertificate = {
 
 type Company = {
   name: string;
+  // A vállalkozás hivatalos neve (lábléc)
+  legalName: string;
+  tagline: string;
+  guarantee: string;
   contact: {
     phone: string;
     email: string;
@@ -36,14 +41,20 @@ type Company = {
 
 export const COMPANY: Company = {
   name: 'Fix-N Karbantartás',
+  legalName: 'Minta Márk EV',
+  tagline: 'Megoldás egy helyen',
+  guarantee: 'Munkáinkra garanciát vállalunk',
   contact: {
-    phone: '',
-    email: '',
+    phone: '+36 30 123 4567',
+    email: 'info@fixn.example',
     address: '',
-    serviceArea: '',
+    serviceArea: 'Kecskemét és környéke',
     availability: '',
   },
   stats: [],
   projects: [],
   certificates: [],
 };
+
+// Hívható telefonszám a tel: linkekhez (szóközök nélkül)
+export const phoneHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;

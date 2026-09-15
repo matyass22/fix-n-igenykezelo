@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Lock } from 'lucide-react';
@@ -7,6 +8,10 @@ import { formatDateTime, isTicketEditable } from '@/lib/constants';
 import LogoutButton from '../../LogoutButton';
 import TicketEditForm from './TicketEditForm';
 import TicketHistory from './TicketHistory';
+
+export const metadata: Metadata = {
+  title: 'Jegy',
+};
 
 export default async function TicketEditPage({ params }: PageProps<'/admin/jegyek/[id]'>) {
   await requireAdmin();

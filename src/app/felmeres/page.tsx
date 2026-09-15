@@ -1,7 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import WizardClient from './WizardClient';
+
+export const metadata: Metadata = {
+  title: 'Árkalkulátor és hibabejelentés',
+};
 
 export default async function FelmeresPage({ searchParams }: PageProps<'/felmeres'>) {
   // A főoldali „Hiba bejelentése” gomb (?mod=hiba) egyből a bejelentő űrlapot nyitja

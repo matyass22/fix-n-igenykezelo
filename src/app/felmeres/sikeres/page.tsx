@@ -1,5 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CheckCircle, ArrowLeft } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Igényét megkaptuk',
+  robots: { index: false },
+};
 
 export default function SuccessPage() {
   return (

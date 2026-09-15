@@ -200,7 +200,7 @@ export default function DashboardClient({ tickets }: { tickets: DashboardTicket[
                   <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <StickyNote size={14} aria-hidden="true" /> Belső megjegyzés:
                   </h3>
-                  <p className="whitespace-pre-line text-slate-800 leading-relaxed bg-brand-soft p-4 rounded-xl border border-orange-200">
+                  <p className="whitespace-pre-line text-slate-800 leading-relaxed bg-brand-soft p-4 rounded-xl border border-brand-ring">
                     {ticket.adminNote}
                   </p>
                 </div>

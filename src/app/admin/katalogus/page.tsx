@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Plus, ListChecks } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
@@ -9,6 +10,10 @@ import LogoutButton from '../LogoutButton';
 
 const inputClass = "w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-none focus:border-brand focus:ring-2 focus:ring-brand-ring";
 const labelClass = "block text-xs font-bold text-slate-500 uppercase mb-1";
+
+export const metadata: Metadata = {
+  title: 'Árlista',
+};
 
 export default async function CatalogPage() {
   await requireAdmin();

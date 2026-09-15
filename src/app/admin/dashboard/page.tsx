@@ -1,9 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ListChecks } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/dal';
 import DashboardClient from './DashboardClient';
 import LogoutButton from '../LogoutButton';
+
+export const metadata: Metadata = {
+  title: 'Diszpécser pult',
+};
 
 export default async function AdminDashboard() {
   await requireAdmin();
