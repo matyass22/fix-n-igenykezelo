@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/dal';
 import { isTicketEditable } from '@/lib/constants';
 import { diffTicket, ticketLogEntry } from '@/lib/ticketLog';
+import { getCategoryNames } from '@/lib/categories';
 import { ticketUpdateSchema, type TicketUpdateInput } from '@/lib/validation';
 
 export type TicketUpdateResult =
@@ -58,6 +59,7 @@ export async function updateTicket(input: TicketUpdateInput): Promise<TicketUpda
     };
   }
 
+  const categoryNames = await getCategoryNames();
   const changes = diffTicket(
     {
       guestName: ticket.guestName,
@@ -87,6 +89,7 @@ export async function updateTicket(input: TicketUpdateInput): Promise<TicketUpda
         unitPrice: item.unitPrice,
       })),
     },
+    categoryNames,
   );
 
   // Változtatás nélküli mentésnél nem írunk semmit, így üres naplóbejegyzés sem keletkezik

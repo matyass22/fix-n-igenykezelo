@@ -4,26 +4,34 @@ import { useState } from 'react';
 import { Power, PowerOff, Trash2, ListChecks, Pencil, Save, X } from 'lucide-react';
 import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
 import { deleteService, toggleService, updateService } from './actions';
-import { CATEGORY_NAMES, UNITS, formatPrice } from '@/lib/constants';
+import { UNITS, formatPrice } from '@/lib/constants';
 
 const editInputClass = "w-full p-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 outline-none focus:border-brand focus:ring-2 focus:ring-brand-ring";
 const editLabelClass = "block text-xs font-bold text-slate-500 uppercase mb-1";
 
-export default function CatalogListClient({ services }: { services: ServiceCatalog[] }) {
+export default function CatalogListClient({
+  services,
+  categoryNames,
+}: {
+  services: ServiceCatalog[];
+  // Szakág → név, az admin által megadott sorrendben
+  categoryNames: Record<ServiceCategory, string>;
+}) {
   const [filter, setFilter] = useState<ServiceCategory | 'ALL'>('ALL');
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const activeCategories = Array.from(new Set(services.map(s => s.category)));
+  // A szűrőgombok a szakágak megadott sorrendjében, csak azokra, amelyekben van tétel
+  const usedCategories = new Set(services.map(s => s.category));
+  const activeCategories = (Object.keys(categoryNames) as ServiceCategory[]).filter((category) => usedCategories.has(category));
 
   const filteredServices = filter === 'ALL'
     ? services
     : services.filter(s => s.category === filter);
 
-  const groupedServices = filteredServices.reduce((acc, service) => {
-    if (!acc[service.category]) acc[service.category] = [];
-    acc[service.category].push(service);
-    return acc;
-  }, {} as Record<string, ServiceCatalog[]>);
+  // A csoportok is a szakágak megadott sorrendjében
+  const groupedServices = (Object.keys(categoryNames) as ServiceCategory[])
+    .map((category) => [category, filteredServices.filter((service) => service.category === category)] as const)
+    .filter(([, items]) => items.length > 0);
 
   // A szerkesztő csak a sikeres mentés után zárul be
   const saveService = async (formData: FormData) => {
@@ -67,17 +75,17 @@ export default function CatalogListClient({ services }: { services: ServiceCatal
               filter === cat ? 'bg-brand text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm'
             }`}
           >
-            {CATEGORY_NAMES[cat]}
+            {categoryNames[cat]}
           </button>
         ))}
       </div>
 
       {/* LISTA */}
-      {Object.entries(groupedServices).map(([category, items]) => (
+      {groupedServices.map(([category, items]) => (
         <div key={category} className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div className="bg-slate-800 px-6 py-4">
             <h3 className="text-white font-bold text-lg">
-              {CATEGORY_NAMES[category as ServiceCategory]}
+              {categoryNames[category]}
             </h3>
           </div>
 
@@ -96,7 +104,7 @@ export default function CatalogListClient({ services }: { services: ServiceCatal
                         <div>
                           <label htmlFor={fid('category')} className={editLabelClass}>Kategória</label>
                           <select id={fid('category')} name="category" defaultValue={item.category} required className={editInputClass}>
-                            {Object.entries(CATEGORY_NAMES).map(([key, value]) => (
+                            {Object.entries(categoryNames).map(([key, value]) => (
                               <option key={key} value={key}>{value}</option>
                             ))}
                           </select>

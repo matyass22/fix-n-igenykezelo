@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
 import { submitAppointment, type SubmitResult } from './actions';
 import type { AppointmentInput } from '@/lib/validation';
-import { CATEGORY_NAMES, TOGGLE_UNITS, formatPrice } from '@/lib/constants';
+import { TOGGLE_UNITS, formatPrice } from '@/lib/constants';
 import { FloatingInput, FloatingSelect, FloatingTextarea, fieldId } from './FloatingField';
 import {
   ChevronRight,
@@ -35,7 +35,16 @@ const FIELD_LABELS: Record<string, string> = {
   items: 'Kiválasztott munkák',
 };
 
-export default function WizardClient({ services, initialMode = 'WIZARD' }: { services: ServiceCatalog[]; initialMode?: Mode }) {
+export default function WizardClient({
+  services,
+  categoryNames,
+  initialMode = 'WIZARD',
+}: {
+  services: ServiceCatalog[];
+  // Szakág → név, az admin által megadott sorrendben
+  categoryNames: Record<ServiceCategory, string>;
+  initialMode?: Mode;
+}) {
   const router = useRouter();
 
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -126,6 +135,11 @@ export default function WizardClient({ services, initialMode = 'WIZARD' }: { ser
     acc[service.category].push(service);
     return acc;
   }, {} as Record<string, ServiceCatalog[]>);
+
+  // A szakágak az admin által megadott sorrendben, csak azok, amelyekben van elérhető szolgáltatás
+  const orderedGroups = (Object.keys(categoryNames) as ServiceCategory[])
+    .filter((category) => groupedServices[category])
+    .map((category) => [category, groupedServices[category]] as const);
 
   const toggleCategory = (category: string) => {
     setOpenCategories(prev => ({ ...prev, [category]: !prev[category] }));
@@ -264,7 +278,7 @@ export default function WizardClient({ services, initialMode = 'WIZARD' }: { ser
 
                   {/* pb-36 mobilon, hogy a kosár ne takarja ki a legalsó elemet */}
                   <div className="lg:w-2/3 space-y-4 pb-36 lg:pb-0">
-                    {Object.entries(groupedServices).map(([category, items]) => {
+                    {orderedGroups.map(([category, items]) => {
                       const isOpen = !!openCategories[category];
                       const panelId = `szolgaltatasok-${category}`;
                       const itemsInThisCategory = items.reduce((sum, item) => sum + (cart[item.id] || 0), 0);
@@ -280,7 +294,7 @@ export default function WizardClient({ services, initialMode = 'WIZARD' }: { ser
                               className="w-full flex items-center justify-between p-5 bg-slate-50 hover:bg-slate-100 transition-colors"
                             >
                               <span className="flex items-center gap-3">
-                                <span className="text-lg font-extrabold text-slate-900">{CATEGORY_NAMES[category as ServiceCategory] ?? category}</span>
+                                <span className="text-lg font-extrabold text-slate-900">{categoryNames[category]}</span>
                                 {itemsInThisCategory > 0 && <span className="bg-brand text-white text-xs font-bold px-2 py-1 rounded-full">{itemsInThisCategory} db</span>}
                               </span>
                               <span className="text-slate-500" aria-hidden="true">{isOpen ? <ChevronUp size={24} /> : <ChevronDown size={24} />}</span>
@@ -539,7 +553,7 @@ export default function WizardClient({ services, initialMode = 'WIZARD' }: { ser
             <FloatingInput {...field('guestEmail')} label="E-mail (opcionális)" type="email" autoComplete="email" />
             <FloatingSelect {...field('category')} label="Szakág (opcionális)">
               <option value="">Nem tudom / egyéb</option>
-              {Object.entries(CATEGORY_NAMES).map(([key, label]) => (
+              {Object.entries(categoryNames).map(([key, label]) => (
                 <option key={key} value={key}>{label}</option>
               ))}
             </FloatingSelect>

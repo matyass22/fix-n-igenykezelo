@@ -1,5 +1,7 @@
 import type { AppointmentStatus, ServiceCategory } from '@prisma/client';
 
+// Alapnevek. A megjelenített nevet az admin szerkeszti (src/lib/categories.ts); ez csak tartalék,
+// ha egy szakágnak még nincs sora az adatbázisban
 export const CATEGORY_NAMES: Record<ServiceCategory, string> = {
   VILLANYSZERELES: 'Villanyszerelés',
   GEPESZET_VIZ: 'Víz- és Gépészet',

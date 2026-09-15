@@ -1,14 +1,16 @@
 import Link from 'next/link';
 import { Calculator, Mail, MapPin, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
 import { COMPANY, phoneHref } from '@/lib/company';
+import { getCategories } from '@/lib/categories';
 import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/Card';
 import { ServiceList } from '@/components/site/ServiceList';
 import { StatsSection, ProjectsSection, CertificatesSection } from './_components/TrustSections';
 
 // Felépítés: bemutatkozás és elérhetőség → szakágak → bizalmi blokkok (csak valós adattal) → záró felhívás
-export default function HomePage() {
+export default async function HomePage() {
   const { tagline, guarantee, contact } = COMPANY;
+  const trades = (await getCategories()).filter((trade) => trade.showOnHome);
 
   return (
     <>
@@ -19,7 +21,7 @@ export default function HomePage() {
               {tagline}
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-700 md:text-xl">
-              Karbantartás, javítás és kisebb felújítás kilenc szakágban, Kecskeméten és környékén.
+              Karbantartás, javítás és kisebb felújítás Kecskeméten és környékén, egy kézből.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/felmeres" className={buttonClasses({ size: 'lg' })}>
@@ -70,17 +72,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="szakagak" aria-labelledby="szakagak-cim" className="scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
-          <h2 id="szakagak-cim" className="text-4xl font-bold">Szakágaink</h2>
-          <p className="mt-3 max-w-2xl text-lg text-slate-700">
-            Nyissa le a szakágat, és nézze meg, milyen munkákat vállalunk. A pontos árakat az árkalkulátorban látja.
-          </p>
-          <div className="mt-10">
-            <ServiceList />
+      {trades.length > 0 && (
+        <section id="szakagak" aria-labelledby="szakagak-cim" className="scroll-mt-20">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
+            <h2 id="szakagak-cim" className="text-4xl font-bold">Szakágaink</h2>
+            <p className="mt-3 max-w-2xl text-lg text-slate-700">
+              Nyissa le a szakágat, és nézze meg, milyen munkákat vállalunk. A pontos árakat az árkalkulátorban látja.
+            </p>
+            <div className="mt-10">
+              <ServiceList trades={trades} />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <StatsSection />
       <ProjectsSection />

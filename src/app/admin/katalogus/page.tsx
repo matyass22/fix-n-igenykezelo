@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { Plus } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/dal';
-import { CATEGORY_NAMES, UNITS } from '@/lib/constants';
+import { UNITS } from '@/lib/constants';
+import { getCategoryNames } from '@/lib/categories';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { addService } from './actions';
 import CatalogListClient from './CatalogListClient';
@@ -17,10 +18,13 @@ const labelClass = "block text-xs font-bold text-slate-500 uppercase mb-1";
 export default async function CatalogPage() {
   await requireAdmin();
 
-  const services = await prisma.serviceCatalog.findMany({
-    where: { isArchived: false },
-    orderBy: { name: 'asc' },
-  });
+  const [services, categoryNames] = await Promise.all([
+    prisma.serviceCatalog.findMany({
+      where: { isArchived: false },
+      orderBy: { name: 'asc' },
+    }),
+    getCategoryNames(),
+  ]);
 
   return (
     <>
@@ -42,7 +46,7 @@ export default async function CatalogPage() {
               <div>
                 <label htmlFor="uj-category" className={labelClass}>Kategória</label>
                 <select id="uj-category" name="category" required className={inputClass}>
-                  {Object.entries(CATEGORY_NAMES).map(([key, value]) => (
+                  {Object.entries(categoryNames).map(([key, value]) => (
                     <option key={key} value={key}>{value}</option>
                   ))}
                 </select>
@@ -82,7 +86,7 @@ export default async function CatalogPage() {
         </div>
 
         <div className="lg:col-span-2">
-          <CatalogListClient services={services} />
+          <CatalogListClient services={services} categoryNames={categoryNames} />
         </div>
 
       </div>

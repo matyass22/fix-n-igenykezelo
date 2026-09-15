@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/dal';
+import { getCategoryNames } from '@/lib/categories';
 import { formatDateTime, isTicketEditable } from '@/lib/constants';
 import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/Card';
@@ -34,12 +35,15 @@ export default async function TicketEditPage({ params }: PageProps<'/admin/jegye
   const editable = isTicketEditable(ticket.status);
 
   // Hozzáadni bármelyik nem archivált tételt lehet, az ügyfelek elől elrejtettet is
-  const services = editable
-    ? await prisma.serviceCatalog.findMany({
-        where: { isArchived: false },
-        orderBy: [{ category: 'asc' }, { name: 'asc' }],
-      })
-    : [];
+  const [services, categoryNames] = editable
+    ? await Promise.all([
+        prisma.serviceCatalog.findMany({
+          where: { isArchived: false },
+          orderBy: [{ category: 'asc' }, { name: 'asc' }],
+        }),
+        getCategoryNames(),
+      ])
+    : [[], null];
 
   return (
     <>
@@ -59,8 +63,8 @@ export default async function TicketEditPage({ params }: PageProps<'/admin/jegye
         }
       />
 
-      {editable ? (
-        <TicketEditForm ticket={ticket} services={services} />
+      {editable && categoryNames ? (
+        <TicketEditForm ticket={ticket} services={services} categoryNames={categoryNames} />
       ) : (
         <Card className="flex flex-col items-center p-10 text-center">
           <div className="mb-4 rounded-full bg-slate-100 p-4 text-slate-600">

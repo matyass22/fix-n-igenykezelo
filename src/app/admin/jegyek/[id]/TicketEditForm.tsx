@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { AlertCircle, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
 import type { TicketWithItems } from '@/lib/types';
-import { CATEGORY_NAMES, formatPrice } from '@/lib/constants';
+import { formatPrice } from '@/lib/constants';
 import { updateTicket, type TicketUpdateResult } from './actions';
 
 type ItemRow = {
@@ -40,7 +40,16 @@ const toNumber = (value: string) => (value.trim() === '' ? -1 : Number(value));
 
 const lineTotal = (row: ItemRow) => (Number(row.unitPrice) || 0) * (Number(row.quantity) || 0);
 
-export default function TicketEditForm({ ticket, services }: { ticket: TicketWithItems; services: ServiceCatalog[] }) {
+export default function TicketEditForm({
+  ticket,
+  services,
+  categoryNames,
+}: {
+  ticket: TicketWithItems;
+  services: ServiceCatalog[];
+  // Szakág → név, az admin által megadott sorrendben
+  categoryNames: Record<ServiceCategory, string>;
+}) {
   const router = useRouter();
   const errorRef = useRef<HTMLDivElement>(null);
 
@@ -212,7 +221,7 @@ export default function TicketEditForm({ ticket, services }: { ticket: TicketWit
               <label htmlFor="jegy-category" className={labelClass}>Szakág</label>
               <select {...fieldProps('category')} className={inputClass}>
                 <option value="">Nincs megadva</option>
-                {Object.entries(CATEGORY_NAMES).map(([key, label]) => (
+                {Object.entries(categoryNames).map(([key, label]) => (
                   <option key={key} value={key}>{label}</option>
                 ))}
               </select>
@@ -331,8 +340,11 @@ export default function TicketEditForm({ ticket, services }: { ticket: TicketWit
             <div className="flex flex-col sm:flex-row gap-3">
               <select id="uj-tetel" value={selectedServiceId} onChange={(e) => setSelectedServiceId(e.target.value)} className={inputClass}>
                 <option value="">Válassz szolgáltatást…</option>
-                {Object.entries(servicesByCategory).map(([category, list]) => (
-                  <optgroup key={category} label={CATEGORY_NAMES[category as ServiceCategory]}>
+                {(Object.keys(categoryNames) as ServiceCategory[])
+                  .filter((category) => servicesByCategory[category])
+                  .map((category) => [category, servicesByCategory[category]] as const)
+                  .map(([category, list]) => (
+                  <optgroup key={category} label={categoryNames[category]}>
                     {list?.map((service) => (
                       <option key={service.id} value={service.id}>
                         {service.name} – {formatPrice(service.price)} / {service.unit}

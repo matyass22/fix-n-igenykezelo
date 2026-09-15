@@ -7,6 +7,7 @@ const LINKS = [
   // A jegyszerkesztő a diszpécser pult része, ott is ez a menüpont aktív
   { href: '/admin/dashboard', label: 'Diszpécser pult', match: ['/admin/dashboard', '/admin/jegyek'] },
   { href: '/admin/katalogus', label: 'Árlista', match: ['/admin/katalogus'] },
+  { href: '/admin/szakagak', label: 'Szakágak', match: ['/admin/szakagak'] },
 ];
 
 export function AdminNav() {

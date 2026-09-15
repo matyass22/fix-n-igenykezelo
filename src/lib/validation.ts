@@ -131,6 +131,32 @@ export const serviceSchema = z.object({
   unit: z.enum(UNIT_VALUES),
 });
 
+// Szakág tartalma (főoldal). A munkalista szövegmezőből jön, soronként egy munka; az üres sorokat eldobjuk
+export const categoryContentSchema = z.object({
+  category: z.enum(ServiceCategory),
+  name: text('Név', 2, 100),
+  description: z
+    .string()
+    .trim()
+    .max(300, 'A rövid leírás legfeljebb 300 karakter lehet.')
+    .transform((value) => value || null),
+  jobs: z
+    .string()
+    .max(20_000, 'A munkalista túl hosszú.')
+    .transform((value) => value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))
+    .pipe(
+      z
+        .array(z.string().max(300, 'Egy munka legfeljebb 300 karakter lehet.'))
+        .max(40, 'Legfeljebb 40 munka adható meg.'),
+    ),
+  sortOrder: z.coerce
+    .number({ error: 'A sorrend egész szám legyen.' })
+    .int('A sorrend egész szám legyen.')
+    .min(0, 'A sorrend nem lehet negatív.')
+    .max(999, 'A sorrend legfeljebb 999 lehet.'),
+  showOnHome: z.boolean(),
+});
+
 // -------------------------------------------------------------
 // Bejelentkezés
 // -------------------------------------------------------------

@@ -30,10 +30,14 @@ export type TicketSnapshot = {
 
 const itemSummary = (item: SnapshotItem) => `${item.name} (${item.quantity} × ${formatPrice(item.unitPrice)})`;
 const itemsTotal = (items: SnapshotItem[]) => items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-const categoryName = (category: ServiceCategory | null) => (category ? CATEGORY_NAMES[category] : null);
-
-// Csak a ténylegesen megváltozott adatok kerülnek a listába
-export function diffTicket(before: TicketSnapshot, after: TicketSnapshot): LogChange[] {
+// Csak a ténylegesen megváltozott adatok kerülnek a listába.
+// A szakág nevét az admin által megadott névvel írjuk a naplóba (a CATEGORY_NAMES csak tartalék)
+export function diffTicket(
+  before: TicketSnapshot,
+  after: TicketSnapshot,
+  categoryNames: Record<ServiceCategory, string> = CATEGORY_NAMES,
+): LogChange[] {
+  const categoryName = (category: ServiceCategory | null) => (category ? categoryNames[category] : null);
   const changes: LogChange[] = [];
 
   const field = (label: string, from: string | null, to: string | null) => {

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
+import { getCategoryNames } from '@/lib/categories';
 import WizardClient from './WizardClient';
 
 export const metadata: Metadata = {
@@ -11,11 +12,14 @@ export default async function FelmeresPage({ searchParams }: PageProps<'/felmere
   const { mod } = await searchParams;
   const initialMode = mod === 'hiba' ? 'SIMPLE' : 'WIZARD';
 
-  // Csak azokat a szolgáltatásokat kérjük le, amik BE vannak kapcsolva (isActive: true)
-  const activeServices = await prisma.serviceCatalog.findMany({
-    where: { isActive: true },
-    orderBy: { name: 'asc' },
-  });
+  // Csak a bekapcsolt szolgáltatások; a szakágnevek és a sorrendjük az admin beállítása szerint
+  const [activeServices, categoryNames] = await Promise.all([
+    prisma.serviceCatalog.findMany({
+      where: { isActive: true },
+      orderBy: { name: 'asc' },
+    }),
+    getCategoryNames(),
+  ]);
 
   return (
     <div className="bg-slate-50">
@@ -28,7 +32,7 @@ export default async function FelmeresPage({ searchParams }: PageProps<'/felmere
         </header>
 
         {/* Itt hívjuk meg az interaktív varázslót */}
-        <WizardClient services={activeServices} initialMode={initialMode} />
+        <WizardClient services={activeServices} categoryNames={categoryNames} initialMode={initialMode} />
       </div>
     </div>
   );

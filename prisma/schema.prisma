@@ -136,3 +136,17 @@ model TicketEditLog {
 
   @@index([appointmentId, createdAt])
 }
+
+// -------------------------------------------------------------
+// 5. SZAKÁGAK TARTALMA (főoldali név, leírás, munkalista, sorrend)
+// -------------------------------------------------------------
+// A szakágak köre fix (ServiceCategory enum), csak a megjelenített tartalmukat szerkeszti az admin
+model ServiceCategoryContent {
+  category    ServiceCategory @id
+  name        String
+  description String?         @db.Text // Rövid leírás a főoldalon a név alatt
+  jobs        String[]                 // Vállalt munkák, soronként egy
+  sortOrder   Int             @default(0)
+  showOnHome  Boolean         @default(true)
+  updatedAt   DateTime        @updatedAt
+}

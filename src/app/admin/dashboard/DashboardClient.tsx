@@ -8,10 +8,17 @@ import {
   RefreshCcw, ShoppingCart, Receipt, Pencil, StickyNote, History
 } from 'lucide-react';
 import { updateTicketStatus, deleteTicket, hardDeleteTicket } from './actions';
-import { CATEGORY_NAMES, formatDateTime, formatPrice, isTicketEditable } from '@/lib/constants';
+import type { ServiceCategory } from '@prisma/client';
+import { formatDateTime, formatPrice, isTicketEditable } from '@/lib/constants';
 import type { DashboardTicket } from '@/lib/types';
 
-export default function DashboardClient({ tickets }: { tickets: DashboardTicket[] }) {
+export default function DashboardClient({
+  tickets,
+  categoryNames,
+}: {
+  tickets: DashboardTicket[];
+  categoryNames: Record<ServiceCategory, string>;
+}) {
   const [activeTab, setActiveTab] = useState('pending');
 
   const pendingTickets = tickets.filter(t => t.status === 'PENDING');
@@ -83,7 +90,7 @@ export default function DashboardClient({ tickets }: { tickets: DashboardTicket[
                     {uniqueCategories.length > 0 ? (
                       uniqueCategories.map(cat => (
                         <span key={cat} className="inline-block px-3 py-1 bg-slate-800 text-white rounded-full text-xs font-bold uppercase tracking-wider">
-                          {CATEGORY_NAMES[cat]}
+                          {categoryNames[cat]}
                         </span>
                       ))
                     ) : (
