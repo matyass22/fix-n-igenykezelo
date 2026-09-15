@@ -24,7 +24,7 @@ export function CategoryContentForm({ content }: { content: CategoryContent }) {
 
   return (
     <Card className="p-6">
-      <form action={formAction} aria-labelledby={headingId}>
+      <form action={formAction} noValidate aria-labelledby={headingId}>
         <input type="hidden" name="category" value={content.category} />
 
         <div className="flex flex-wrap items-center gap-3">

@@ -123,16 +123,29 @@ export type TicketUpdateInput = z.input<typeof ticketUpdateSchema>;
 
 const UNIT_VALUES = UNITS.map((unit) => unit.value) as [Unit, ...Unit[]];
 
+// Árlista tétel az admin űrlapról (minden érték szövegként érkezik)
 export const serviceSchema = z.object({
-  category: z.enum(ServiceCategory),
+  category: z.enum(ServiceCategory, { error: 'Válassz szakágat.' }),
   name: text('Megnevezés', 2, 150),
   description: z
     .string()
     .trim()
-    .max(1000)
+    .max(1000, 'Legfeljebb 1000 karakter lehet.')
     .transform((value) => value || null),
-  price: z.coerce.number().int().min(0).max(10_000_000),
-  unit: z.enum(UNIT_VALUES),
+  // Az üres mező ne váljon csendben 0 Ft-tá
+  price: z
+    .string()
+    .trim()
+    .min(1, 'Add meg az árat.')
+    .transform(Number)
+    .pipe(
+      z
+        .number({ error: 'Az ár szám legyen.' })
+        .int('Az ár egész szám legyen.')
+        .min(0, 'Az ár nem lehet negatív.')
+        .max(10_000_000, 'Az ár legfeljebb 10 000 000 Ft lehet.'),
+    ),
+  unit: z.enum(UNIT_VALUES, { error: 'Válassz egységet.' }),
 });
 
 // Szakág tartalma (főoldal). A munkalista szövegmezőből jön, soronként egy munka; az üres sorokat eldobjuk
