@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
-import type { TicketWithItems } from '../../dashboard/DashboardClient';
+import type { TicketWithItems } from '@/lib/types';
 import { CATEGORY_NAMES, formatPrice } from '@/lib/constants';
 import { updateTicket, type TicketUpdateResult } from './actions';
 

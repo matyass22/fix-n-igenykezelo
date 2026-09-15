@@ -12,6 +12,7 @@ A Fix-N karbantartó cég igénybejelentő, árkalkulátor és diszpécser rends
 | `/felmeres` | Árkalkulátor + megrendelés, általános hibabejelentés | – |
 | `/bejelentkezes` | Admin belépés | – |
 | `/admin/dashboard` | Diszpécser pult: jegyek státusza, kuka | ✔ |
+| `/admin/jegyek/[id]` | Jegy szerkesztése egyeztetés után, módosítási előzmények | ✔ |
 | `/admin/katalogus` | Árlista kezelése | ✔ |
 
 ## Első indítás

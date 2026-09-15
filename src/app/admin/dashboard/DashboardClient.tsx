@@ -7,19 +7,9 @@ import {
   PlayCircle, Inbox, Loader, CheckCircle2,
   RefreshCcw, ShoppingCart, Receipt, Pencil, StickyNote, History
 } from 'lucide-react';
-import type { Prisma } from '@prisma/client';
 import { updateTicketStatus, deleteTicket, hardDeleteTicket } from './actions';
 import { CATEGORY_NAMES, formatDateTime, formatPrice, isTicketEditable } from '@/lib/constants';
-
-// Jegy + tételek + katalógus (a szerkesztő oldal is ezt használja)
-export type TicketWithItems = Prisma.AppointmentGetPayload<{
-  include: { items: { include: { serviceCatalog: true } } };
-}>;
-
-// A dashboard/page.tsx lekérdezésének pontos típusa: a fentiek + a naplóbejegyzések száma
-type DashboardTicket = Prisma.AppointmentGetPayload<{
-  include: { items: { include: { serviceCatalog: true } }; _count: { select: { logs: true } } };
-}>;
+import type { DashboardTicket } from '@/lib/types';
 
 export default function DashboardClient({ tickets }: { tickets: DashboardTicket[] }) {
   const [activeTab, setActiveTab] = useState('pending');
@@ -78,9 +68,11 @@ export default function DashboardClient({ tickets }: { tickets: DashboardTicket[
           const totalPrice = ticket.items.reduce((sum, item) => sum + (item.priceAtBooking * item.quantity), 0);
           // Az egyeztetés során változott-e a végösszeg az ügyfél által beküldötthöz képest
           const totalChanged = ticket.originalTotal !== null && ticket.originalTotal !== totalPrice;
-          const uniqueCategories = ticket.items.length > 0
-            ? Array.from(new Set(ticket.items.map(i => i.serviceCatalog.category)))
-            : ticket.category ? [ticket.category] : [];
+          // Ha az adminnál be van állítva a szakág (a szerkesztőben megadható), az a mérvadó;
+          // egyébként a tételekből olvassuk ki
+          const uniqueCategories = ticket.category
+            ? [ticket.category]
+            : Array.from(new Set(ticket.items.map(i => i.serviceCatalog.category)));
 
           return (
             <div key={ticket.id} className={`bg-white p-6 rounded-2xl shadow-sm border ${ticket.status === 'DELETED' ? 'border-red-200 opacity-75' : 'border-slate-200'}`}>
