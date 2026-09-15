@@ -28,7 +28,7 @@ export function CategoryContentForm({ content }: { content: CategoryContent }) {
         <input type="hidden" name="category" value={content.category} />
 
         <div className="flex flex-wrap items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-ink">
             <Icon size={20} aria-hidden="true" />
           </span>
           <h2 id={headingId} className="font-sans text-xl font-semibold">{content.name}</h2>

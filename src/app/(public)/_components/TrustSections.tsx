@@ -77,9 +77,10 @@ export function ProjectsSection() {
                   />
                 </div>
               )}
+              {/* A szakág a cím alatt, semleges színnel: címke a cím fölé nem kerül */}
               <div className="p-5">
-                <p className="text-sm font-semibold text-brand">{project.category}</p>
-                <h3 className="mt-1 text-lg font-semibold">{project.title}</h3>
+                <h3 className="text-lg font-semibold">{project.title}</h3>
+                <p className="mt-0.5 text-sm text-slate-600">{project.category}</p>
                 <p className="mt-2 leading-relaxed text-slate-600">{project.description}</p>
               </div>
             </li>
@@ -105,7 +106,7 @@ export function CertificatesSection() {
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {certificates.map((certificate) => (
             <li key={certificate.name} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
-              <BadgeCheck size={24} className="shrink-0 text-brand" aria-hidden="true" />
+              <BadgeCheck size={24} className="shrink-0 text-slate-600" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-ink">{certificate.name}</p>
                 {certificate.issuer && <p className="text-sm text-slate-600">{certificate.issuer}</p>}

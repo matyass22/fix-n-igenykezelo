@@ -18,7 +18,8 @@ export function ServiceList({ trades }: { trades: CategoryContent[] }) {
             const Icon = CATEGORY_ICONS[category];
             const heading = (
               <>
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                {/* Semleges ikon: a márkakék csak műveletre, linkre és kiválasztott állapotra jár */}
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-ink">
                   <Icon size={22} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -38,7 +39,7 @@ export function ServiceList({ trades }: { trades: CategoryContent[] }) {
                       {heading}
                       <ChevronDown size={20} className="shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
                     </summary>
-                    <ul className="mb-5 ml-15 list-disc space-y-1.5 text-slate-700 marker:text-brand">
+                    <ul className="mb-5 ml-15 list-disc space-y-1.5 text-slate-700 marker:text-slate-400">
                       {jobs.map((job) => (
                         <li key={job} className="leading-relaxed">{job}</li>
                       ))}

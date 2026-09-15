@@ -4,20 +4,47 @@ export type Step = 1 | 2 | 3;
 
 const STEP_LABELS = ['Munkák', 'Elérhetőség', 'Áttekintés'];
 
-// A lépések sora. A már elvégzett lépésre vissza lehet kattintani; mobilon csak a szöveges állapot látszik
+// A lépések sora. A már elvégzett lépésre vissza lehet kattintani.
+// Mobilon három keskeny sáv a lépések nevével, szélesebb kijelzőn számozott körök
 export function StepIndicator({ step, onStepClick }: { step: Step; onStepClick: (step: Step) => void }) {
+  const steps = STEP_LABELS.map((label, index) => {
+    const number = (index + 1) as Step;
+    return { label, number, done: number < step, current: number === step };
+  });
+
   return (
     <nav aria-label="Az árkalkulátor lépései" className="mb-6">
-      <p className="text-sm font-semibold text-slate-700 sm:hidden">
-        {step}. lépés a 3-ból: {STEP_LABELS[step - 1]}
-      </p>
+      <ol className="grid grid-cols-3 gap-2 sm:hidden">
+        {steps.map(({ label, number, done, current }) => {
+          const content = (
+            <>
+              <span aria-hidden="true" className={`block h-1.5 rounded-full ${done || current ? 'bg-brand' : 'bg-slate-200'}`} />
+              <span className={`mt-2 block text-sm ${current ? 'font-semibold text-ink' : 'text-slate-600'}`}>
+                <span className="sr-only">{number}. lépés: </span>
+                {label}
+              </span>
+            </>
+          );
+
+          return (
+            <li key={label}>
+              {done ? (
+                <button type="button" onClick={() => onStepClick(number)} className="block w-full rounded-md py-1 text-left">
+                  {content}
+                  <span className="sr-only"> (kész, visszalépés ide)</span>
+                </button>
+              ) : (
+                <span aria-current={current ? 'step' : undefined} className="block py-1">
+                  {content}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
 
       <ol className="hidden items-center gap-3 sm:flex">
-        {STEP_LABELS.map((label, index) => {
-          const number = (index + 1) as Step;
-          const done = number < step;
-          const current = number === step;
-
+        {steps.map(({ label, number, done, current }) => {
           const marker = (
             <>
               <span

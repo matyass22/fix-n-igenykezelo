@@ -90,8 +90,9 @@ export default function CatalogListClient({
   return (
     <div className="space-y-6">
       {/* Mobilon a szűrősor vízszintesen görgethető (különben 7 sorban tolná le a listát), szélesebb kijelzőn tördelődik.
-          A függőleges belső tér a görgethető sávban hagy helyet a fókuszkeretnek */}
-      <div className="-mx-4 -my-1 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
+          A függőleges belső tér a görgethető sávban hagy helyet a fókuszkeretnek. Negatív függőleges margó ne kerüljön ide:
+          felülírná a space-y térközt, és a lista hozzáérne a szűrőkhöz */}
+      <div className="-mx-4 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
         <div role="group" aria-label="Szűrés szakág szerint" className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
           {filterButton('ALL', 'Összes', services.length)}
           {categories.map((category) =>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Calculator, Mail, MapPin, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
+import { Building2, Calculator, Mail, MapPin, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
 import { COMPANY, phoneHref } from '@/lib/company';
 import { getCategories } from '@/lib/categories';
 import { buttonClasses } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { StatsSection, ProjectsSection, CertificatesSection } from './_component
 
 // Felépítés: bemutatkozás és elérhetőség → szakágak → bizalmi blokkok (csak valós adattal) → záró felhívás
 export default async function HomePage() {
-  const { tagline, guarantee, contact } = COMPANY;
+  const { tagline, guarantee, legalName, contact } = COMPANY;
   const trades = (await getCategories()).filter((trade) => trade.showOnHome);
 
   return (
@@ -35,6 +35,7 @@ export default async function HomePage() {
             </div>
           </div>
 
+          {/* Az ikonok semlegesek: a márkakék csak a műveleteknek és linkeknek jár */}
           <Card className="p-6 md:p-8">
             <h2 className="font-sans text-xl font-semibold">Hívjon minket</h2>
             {contact.phone && (
@@ -42,7 +43,7 @@ export default async function HomePage() {
                 href={phoneHref(contact.phone)}
                 className="mt-2 inline-flex items-center gap-3 font-heading text-4xl font-bold tabular-nums text-ink transition-colors hover:text-brand"
               >
-                <Phone size={28} className="shrink-0 text-brand" aria-hidden="true" />
+                <Phone size={28} className="shrink-0" aria-hidden="true" />
                 {contact.phone}
               </a>
             )}
@@ -51,19 +52,25 @@ export default async function HomePage() {
             <ul className="mt-6 space-y-3 border-t border-slate-200 pt-6">
               {guarantee && (
                 <li className="flex items-center gap-3 font-semibold text-ink">
-                  <ShieldCheck size={22} className="shrink-0 text-brand" aria-hidden="true" />
+                  <ShieldCheck size={22} className="shrink-0 text-slate-600" aria-hidden="true" />
                   {guarantee}
+                </li>
+              )}
+              {legalName && (
+                <li className="flex items-center gap-3 text-slate-700">
+                  <Building2 size={22} className="shrink-0 text-slate-600" aria-hidden="true" />
+                  {legalName}
                 </li>
               )}
               {contact.serviceArea && (
                 <li className="flex items-center gap-3 text-slate-700">
-                  <MapPin size={22} className="shrink-0 text-brand" aria-hidden="true" />
+                  <MapPin size={22} className="shrink-0 text-slate-600" aria-hidden="true" />
                   {contact.serviceArea}
                 </li>
               )}
               {contact.email && (
                 <li className="flex items-center gap-3 text-slate-700">
-                  <Mail size={22} className="shrink-0 text-brand" aria-hidden="true" />
+                  <Mail size={22} className="shrink-0 text-slate-600" aria-hidden="true" />
                   <a href={`mailto:${contact.email}`} className="hover:text-ink hover:underline">{contact.email}</a>
                 </li>
               )}

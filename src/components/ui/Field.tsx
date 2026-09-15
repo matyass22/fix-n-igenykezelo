@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 // Űrlapmező: címke a mező felett, alatta segédszöveg és hibaüzenet, az aria kötésekkel együtt.
 // A vezérlőt a hívó rendereli, a Field csak az azonosítókat és az aria attribútumokat adja át neki.
@@ -64,6 +65,12 @@ export function Textarea({ className = '', ...props }: TextareaHTMLAttributes<HT
   return <textarea {...props} className={`${controlClasses} resize-y ${className}`} />;
 }
 
-export function Select({ className = '', ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={`${controlClasses} pr-9 ${className}`} />;
+// Saját nyíl a böngésző alapértelmezettje helyett. A containerClassName a körülvevő elemre kerül (pl. flex-1 egy sorban)
+export function Select({ className = '', containerClassName = '', ...props }: SelectHTMLAttributes<HTMLSelectElement> & { containerClassName?: string }) {
+  return (
+    <div className={`relative ${containerClassName}`}>
+      <select {...props} className={`${controlClasses} appearance-none pr-10 ${className}`} />
+      <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+    </div>
+  );
 }

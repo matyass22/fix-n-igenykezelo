@@ -44,7 +44,7 @@ export function ServicePicker({
           <li key={category}>
             <details className="group">
               <summary className="flex cursor-pointer list-none items-center gap-4 px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5 [&::-webkit-details-marker]:hidden">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-ink">
                   <Icon size={20} aria-hidden="true" />
                 </span>
                 {/* Mobilon a kiválasztott darabszám a név alá kerül, hogy ne nyomja össze a nevet */}

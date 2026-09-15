@@ -15,7 +15,8 @@ export default function NotFound() {
       <SiteHeader />
       <main id="tartalom" className="flex-1">
         <div className="mx-auto max-w-2xl px-4 py-20 sm:px-6">
-          <p className="font-heading text-6xl font-extrabold text-brand">404</p>
+          {/* Semleges, de nagy szövegként is legalább 3:1 kontrasztú (slate-500 fehéren kb. 4,8:1) */}
+          <p className="font-heading text-6xl font-extrabold text-slate-500">404</p>
           <h1 className="mt-2 text-4xl font-bold">Ez az oldal nem található</h1>
           <p className="mt-3 text-lg text-slate-700">
             Lehet, hogy elírták a címet, vagy az oldal már nem létezik. A főoldalról mindent elér.

@@ -11,7 +11,8 @@ type ContactItem = {
   href?: string;
 };
 
-// Nyilvános lábléc: a cég adatai a company.ts-ből. Üres adat nem jelenik meg
+// Nyilvános lábléc: a cég adatai a company.ts-ből. Üres adat nem jelenik meg.
+// Az ikonok semlegesek: a márkakék a műveleteknek és a kiválasztott állapotnak jár
 export function SiteFooter() {
   const { name, legalName, tagline, guarantee, contact } = COMPANY;
 
@@ -31,7 +32,7 @@ export function SiteFooter() {
           <p className="mt-3">{tagline}</p>
           {guarantee && (
             <p className="mt-5 flex items-center gap-2 font-semibold text-white">
-              <ShieldCheck size={20} className="shrink-0 text-brand-light" aria-hidden="true" />
+              <ShieldCheck size={20} className="shrink-0 text-slate-400" aria-hidden="true" />
               {guarantee}
             </p>
           )}
@@ -42,7 +43,7 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-3">
             {contactItems.map(({ icon: Icon, label, value, href }) => (
               <li key={label} className="flex items-start gap-3">
-                <Icon size={20} className="mt-0.5 shrink-0 text-brand-light" aria-hidden="true" />
+                <Icon size={20} className="mt-0.5 shrink-0 text-slate-400" aria-hidden="true" />
                 <span>
                   <span className="sr-only">{label}: </span>
                   {href ? (
