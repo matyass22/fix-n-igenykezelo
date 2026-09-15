@@ -13,6 +13,8 @@
   --color-brand-hover: #124fae;
   --color-brand-soft: #eaf1fc;
   --color-brand-ring: #b9d0f5;
+  /* Márkakék sötétkék alapon (lábléc): az alap márkakék ott nem elég kontrasztos */
+  --color-brand-light: #6ea8f7;
 
   /* Egy lekerekítési skála: vezérlők rounded-lg, kártyák és panelek rounded-xl.
      Egy árnyék, a sötétkékből tónusozva */

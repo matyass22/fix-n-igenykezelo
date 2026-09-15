@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import WizardClient from './WizardClient';
 
@@ -20,23 +18,12 @@ export default async function FelmeresPage({ searchParams }: PageProps<'/felmere
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12">
-      <div className="max-w-4xl mx-auto px-6">
-
-        <div className="mb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-slate-600 hover:text-brand font-bold transition-colors"
-          >
-            <ArrowLeft size={20} aria-hidden="true" />
-            Vissza a főoldalra
-          </Link>
-        </div>
-
+    <div className="bg-slate-50">
+      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <header className="mb-10 text-center">
-          <h1 className="text-4xl font-extrabold text-slate-900 mb-4">Igénybejelentés</h1>
-          <p className="text-lg text-slate-600">
-            Válassza ki a szükséges munkákat, vagy küldjön egy általános hibabejelentést!
+          <h1 className="text-4xl font-bold md:text-5xl">Igénybejelentés</h1>
+          <p className="mt-3 text-lg text-slate-700">
+            Válassza ki a szükséges munkákat, vagy küldjön általános hibabejelentést.
           </p>
         </header>
 
