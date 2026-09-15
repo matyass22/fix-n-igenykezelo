@@ -26,7 +26,7 @@ export const UNITS = [
 export type Unit = (typeof UNITS)[number]['value'];
 
 // Ezeknél az egységeknél nincs értelme a darabszámnak, a kosárban csak ki/be kapcsolhatók
-export const TOGGLE_UNITS: readonly string[] = ['óra', 'alkalom', 'kiszállás'];
+export const TOGGLE_UNITS: readonly string[] = ['óra', 'alkalom'];
 
 export const STATUS_NAMES: Record<AppointmentStatus, string> = {
   PENDING: 'Új igény',
