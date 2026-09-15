@@ -2,12 +2,16 @@ import { z } from 'zod';
 import { AppointmentStatus, ServiceCategory } from '@prisma/client';
 import { UNITS, type Unit } from '@/lib/constants';
 
-const text = (label: string, min: number, max: number) =>
+// Az ügyfélnek is megjelenő hibaüzenetek magázók; a csak admin felületen látható üzenetek tegezők maradhatnak
+
+// Az üzenet nem ismétli a mező nevét: a mező alatt a címke már ott van, a hibaösszesítő pedig maga írja elé
+// (a label paraméter csak a hívás olvashatóságát segíti)
+const text = (_label: string, min: number, max: number) =>
   z
     .string()
     .trim()
-    .min(min, `${label}: legalább ${min} karakter szükséges.`)
-    .max(max, `${label}: legfeljebb ${max} karakter lehet.`);
+    .min(min, `Legalább ${min} karakter szükséges.`)
+    .max(max, `Legfeljebb ${max} karakter lehet.`);
 
 export const idSchema = z.string().min(1).max(50);
 
@@ -15,7 +19,7 @@ const guestPhoneSchema = z
   .string()
   .trim()
   .max(30, 'Túl hosszú telefonszám.')
-  .refine((value) => value.replace(/\D/g, '').length >= 9, 'Adj meg egy érvényes telefonszámot.');
+  .refine((value) => value.replace(/\D/g, '').length >= 9, 'Adjon meg egy érvényes telefonszámot.');
 
 // Üres szövegből null lesz
 const optionalEmailSchema = z
@@ -49,7 +53,7 @@ export const appointmentSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.mode === 'SIMPLE' && data.description.length < 10) {
-      ctx.addIssue({ code: 'custom', path: ['description'], message: 'Írd le a problémát legalább 10 karakterben.' });
+      ctx.addIssue({ code: 'custom', path: ['description'], message: 'Írja le a problémát legalább 10 karakterben.' });
     }
 
     if (data.mode === 'WIZARD') {
@@ -57,13 +61,13 @@ export const appointmentSchema = z
         ctx.addIssue({ code: 'custom', path: ['guestEmail'], message: 'Az e-mail cím megadása kötelező.' });
       }
       if (data.items.length === 0) {
-        ctx.addIssue({ code: 'custom', path: ['items'], message: 'Válassz legalább egy szolgáltatást.' });
+        ctx.addIssue({ code: 'custom', path: ['items'], message: 'Válasszon legalább egy munkát.' });
       }
     }
 
     const ids = data.items.map((item) => item.catalogId);
     if (new Set(ids).size !== ids.length) {
-      ctx.addIssue({ code: 'custom', path: ['items'], message: 'Egy szolgáltatás csak egyszer szerepelhet a kosárban.' });
+      ctx.addIssue({ code: 'custom', path: ['items'], message: 'Egy munka csak egyszer szerepelhet a kosárban.' });
     }
   });
 
