@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Building2, Calculator, Clock, Mail, MapPin, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
+import { Building2, Calculator, CalendarClock, Clock, Mail, MapPin, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
 import { COMPANY, phoneHref } from '@/lib/company';
 import { getCategories } from '@/lib/categories';
 import { buttonClasses } from '@/components/ui/button';
@@ -71,7 +71,13 @@ export default async function HomePage() {
               {contact.availability && (
                 <li className="flex items-center gap-3 text-slate-700">
                   <Clock size={22} className="shrink-0 text-slate-600" aria-hidden="true" />
-                  {contact.availability}
+                  Hívható: {contact.availability}
+                </li>
+              )}
+              {contact.workAvailability && (
+                <li className="flex items-center gap-3 text-slate-700">
+                  <CalendarClock size={22} className="shrink-0 text-slate-600" aria-hidden="true" />
+                  Munkavégzés: {contact.workAvailability.toLowerCase()}
                 </li>
               )}
               {contact.email && (

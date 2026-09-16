@@ -38,6 +38,10 @@ type Company = {
     address: string;
     serviceArea: string;
     availability: string;
+    // Mikor dolgoznak (a telefonos elérhetőségtől külön)
+    workAvailability: string;
+    // Közösségi oldal, ahol panaszt is lehet jelezni
+    facebook: string;
   };
   // Az árakra vonatkozó tények. Egy helyen, mert több oldalon is megjelennek
   pricing: {
@@ -72,7 +76,7 @@ type Company = {
   complaints: {
     email: string;
     responseTime: string;
-    arbitrationBoard: { name: string; address: string; email: string; phone: string };
+    arbitrationBoard: { name: string; address: string; email: string; phone: string; web: string };
   };
   processors: { name: string; role: string; location: string }[];
   stats: CompanyStat[];
@@ -93,7 +97,9 @@ export const COMPANY: Company = {
     privacyEmail: 'adatvedelem@fixn.example',
     address: '6000 Kecskemét, Példa utca 1.',
     serviceArea: 'Kecskemét 100 km-es körzete',
-    availability: 'Telefonon hétfőtől péntekig 8:00–16:00',
+    availability: 'Hétköznap 0–24, hétvégén 7:00–22:00',
+    workAvailability: 'Megbeszélés szerint',
+    facebook: '',
   },
   pricing: {
     vatNote: 'A vállalkozó alanyi adómentes, az árak áfát nem tartalmaznak.',
@@ -103,21 +109,28 @@ export const COMPANY: Company = {
   },
   legal: {
     effectiveDate: '',
-    retentionUnrealized: '',
-    retentionCompleted: '',
+    retentionUnrealized: 'A beküldéstől számított 1 év.',
+    retentionCompleted: 'A munka befejezésétől számított 5 év.',
     warrantyDetails: '',
   },
   terms: {
-    payment: '',
-    cancellation: '',
+    payment: 'A munkadíjat a munka elvégzése után kell fizetni, készpénzzel vagy átutalással. Egymillió forint feletti munkadíjnál a végösszeg 25 százaléka előlegként fizetendő. A számlát papíron, a helyszínen adjuk át.',
+    cancellation: 'A megbeszélt munkát díjmentesen lemondhatja. Ha a lemondás a kiszállás vagy a helyszíni felmérés után történik, azok költségét felszámítjuk.',
     earlyStart: '',
-    customerMaterial: '',
+    customerMaterial: 'Az Ön által hozott anyagot beépítjük, de arra garanciát nem vállalunk. A munkavégzésre adott garanciát ez nem érinti.',
     acknowledgement: '',
   },
   complaints: {
     email: 'info@fixn.example',
-    responseTime: '',
-    arbitrationBoard: { name: '', address: '', email: '', phone: '' },
+    responseTime: 'Írásbeli panaszra 14 napon belül válaszolunk.',
+    // 2024. január 1-től a Csongrád-Csanád vármegyei testület illetékes Csongrád-Csanád, Bács-Kiskun és Békés vármegyére is
+    arbitrationBoard: {
+      name: 'Csongrád-Csanád Vármegyei Békéltető Testület',
+      address: '6721 Szeged, Párizsi krt. 8-12.',
+      email: 'bekelteto.testulet@cskik.hu',
+      phone: '+36 62 549 392 (kedden és csütörtökön 9 és 12 óra között)',
+      web: 'https://www.bekeltetes-csongrad.hu',
+    },
   },
   processors: [
     { name: 'Vercel Inc.', role: 'a weboldal tárhelye és futtatása', location: 'szerverek: Frankfurt (EU)' },
