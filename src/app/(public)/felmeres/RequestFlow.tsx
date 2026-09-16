@@ -21,7 +21,7 @@ const MODES = [
     href: '/felmeres?mod=hiba',
     label: 'Hiba bejelentése',
     title: 'Hiba bejelentése',
-    intro: 'Írja le, mi a probléma, és munkatársunk visszahívja a részletek egyeztetéséhez.',
+    intro: 'Írja le, mi a probléma, és visszahívjuk a részletek egyeztetéséhez.',
   },
 ] as const;
 

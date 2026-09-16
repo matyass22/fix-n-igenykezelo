@@ -8,6 +8,7 @@ const LINKS = [
   { href: '/admin/dashboard', label: 'Diszpécser pult', match: ['/admin/dashboard', '/admin/jegyek'] },
   { href: '/admin/katalogus', label: 'Árlista', match: ['/admin/katalogus'] },
   { href: '/admin/szakagak', label: 'Szakágak', match: ['/admin/szakagak'] },
+  { href: '/admin/munkalap', label: 'Munkalap', match: ['/admin/munkalap'] },
 ];
 
 export function AdminNav() {
