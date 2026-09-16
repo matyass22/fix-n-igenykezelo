@@ -6,6 +6,8 @@ import { Card } from '@/components/ui/Card';
 import { ErrorSummary } from './ErrorSummary';
 import type { Step } from './StepIndicator';
 import type { CartLine, RequestForm, SubmitError } from './requestForm';
+import { PriceNotes } from './PriceNotes';
+import { PrivacyNotice } from './PrivacyNotice';
 
 type Props = {
   // A lépés címe: lépésváltáskor ez kap fókuszt
@@ -68,6 +70,7 @@ export function SummaryStep({ headingRef, lines, total, form, submitError, attem
                 <span className="font-heading text-3xl font-bold tabular-nums text-ink">{formatPrice(total)}</span>
               </div>
               <p className="mt-1 text-sm text-slate-600">A végleges árat egyeztetés után rögzítjük.</p>
+              <PriceNotes className="mt-3" />
             </div>
           </div>
 
@@ -89,7 +92,9 @@ export function SummaryStep({ headingRef, lines, total, form, submitError, attem
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-between">
+        <PrivacyNotice className="mt-8 border-t border-slate-200 pt-6" />
+
+        <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
           <button type="button" onClick={() => onEdit(2)} className={buttonClasses({ variant: 'secondary' })}>
             <ChevronLeft size={18} aria-hidden="true" />
             Vissza

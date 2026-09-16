@@ -45,7 +45,7 @@ export function ServiceFields({ prefix, categoryNames, defaults, errors }: Props
         )}
       </Field>
 
-      <Field idPrefix={prefix} name="price" label="Bruttó ár (Ft)" required errors={errors.price}>
+      <Field idPrefix={prefix} name="price" label="Ár (Ft)" hint="Alanyi adómentes vállalkozás: az ár áfát nem tartalmaz." required errors={errors.price}>
         {(a11y) => (
           <Input {...a11y} type="number" inputMode="numeric" min={0} max={10_000_000} step={1} placeholder="3500" defaultValue={defaults.price} />
         )}

@@ -4,12 +4,19 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { appointmentSchema, type AppointmentInput } from '@/lib/validation';
+import { looksAutomated, DUPLICATE_WINDOW_MS, MAX_PER_PHONE_PER_DAY, type SubmitGuard } from '@/lib/spam';
 
 export type SubmitResult =
   | { ok: true }
   | { ok: false; message: string; fieldErrors?: Record<string, string[] | undefined> };
 
-export async function submitAppointment(input: AppointmentInput): Promise<SubmitResult> {
+export async function submitAppointment(input: AppointmentInput, guard?: SubmitGuard): Promise<SubmitResult> {
+  // Automata beküldés: nem mentünk, de sikert jelzünk vissza, hogy a bot ne tudja belőni a szűrőt
+  if (looksAutomated(guard)) {
+    console.warn('Automata beküldés blokkolva a felmérés űrlapon.');
+    return { ok: true };
+  }
+
   const parsed = appointmentSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -21,6 +28,31 @@ export async function submitAppointment(input: AppointmentInput): Promise<Submit
 
   const data = parsed.data;
   const items = data.mode === 'WIZARD' ? data.items : [];
+
+  // Ugyanaz az igény néhány percen belül (dupla kattintás vagy újraküldés): nem hozunk létre másodikat
+  const duplicate = await prisma.appointment.findFirst({
+    where: {
+      guestPhone: data.guestPhone,
+      description: data.description,
+      createdAt: { gte: new Date(Date.now() - DUPLICATE_WINDOW_MS) },
+    },
+    select: { id: true },
+  });
+  if (duplicate) return { ok: true };
+
+  // Napi felső határ telefonszámonként, hogy egy forrás ne tudja teleszórni a pultot
+  const todayCount = await prisma.appointment.count({
+    where: {
+      guestPhone: data.guestPhone,
+      createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+    },
+  });
+  if (todayCount >= MAX_PER_PHONE_PER_DAY) {
+    return {
+      ok: false,
+      message: 'Erről a telefonszámról ma már több igény érkezett. Kérjük, hívjon minket a további egyeztetéshez.',
+    };
+  }
 
   // Az árat és a kategóriát a katalógusból vesszük, a kliens által küldött adatban nem bízunk
   const catalogIds = items.map((item) => item.catalogId);

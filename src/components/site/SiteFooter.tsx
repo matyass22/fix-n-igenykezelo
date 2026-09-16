@@ -20,7 +20,7 @@ export function SiteFooter() {
     contact.phone && { icon: Phone, label: 'Telefon', value: contact.phone, href: phoneHref(contact.phone) },
     contact.email && { icon: Mail, label: 'E-mail', value: contact.email, href: `mailto:${contact.email}` },
     contact.serviceArea && { icon: MapPin, label: 'Szolgáltatási terület', value: contact.serviceArea },
-    contact.address && { icon: Building2, label: 'Cím', value: contact.address },
+    contact.address && { icon: Building2, label: 'Székhely', value: contact.address },
     contact.availability && { icon: Clock, label: 'Elérhetőség', value: contact.availability },
   ].filter((item): item is ContactItem => typeof item === 'object');
 
@@ -60,7 +60,7 @@ export function SiteFooter() {
         <nav aria-labelledby="lablec-menu-cim">
           <h2 id="lablec-menu-cim" className="font-sans text-lg font-semibold text-white">Oldalak</h2>
           <ul className="mt-4 space-y-2">
-            {NAV_LINKS.filter((link) => link.href !== '#kapcsolat').map((link) => (
+            {[...NAV_LINKS.filter((link) => link.href !== '#kapcsolat'), { href: '/impresszum', label: 'Impresszum' }, { href: '/adatkezeles', label: 'Adatkezelési tájékoztató' }].map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="hover:text-white hover:underline">{link.label}</Link>
               </li>

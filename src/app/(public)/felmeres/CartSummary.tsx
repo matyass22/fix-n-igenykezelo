@@ -3,6 +3,7 @@ import { formatPrice } from '@/lib/constants';
 import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/Card';
 import type { CartLine } from './requestForm';
+import { PriceNotes } from './PriceNotes';
 
 type ContinueProps = {
   total: number;
@@ -37,6 +38,7 @@ export function CartPanel({ lines, total, error, onContinue }: ContinueProps & {
           <span className="font-heading text-3xl font-bold tabular-nums text-ink">{formatPrice(total)}</span>
         </div>
         <p className="mt-1 text-sm text-slate-600">A végleges árat egyeztetés után rögzítjük.</p>
+        <PriceNotes className="mt-3" />
       </div>
 
       {error && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{error}</p>}
