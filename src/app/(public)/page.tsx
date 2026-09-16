@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Building2, Calculator, Mail, MapPin, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
+import { Building2, Calculator, Clock, Mail, MapPin, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
 import { COMPANY, phoneHref } from '@/lib/company';
 import { getCategories } from '@/lib/categories';
 import { buttonClasses } from '@/components/ui/button';
@@ -21,7 +21,7 @@ export default async function HomePage() {
               {tagline}
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-700 md:text-xl">
-              Karbantartás, javítás és kisebb felújítás Kecskeméten és környékén, egy kézből.
+              Karbantartás, javítás és kisebb felújítás Kecskeméten és 100 km-es körzetében, egy kézből.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/felmeres" className={buttonClasses({ size: 'lg' })}>
@@ -66,6 +66,12 @@ export default async function HomePage() {
                 <li className="flex items-center gap-3 text-slate-700">
                   <MapPin size={22} className="shrink-0 text-slate-600" aria-hidden="true" />
                   {contact.serviceArea}
+                </li>
+              )}
+              {contact.availability && (
+                <li className="flex items-center gap-3 text-slate-700">
+                  <Clock size={22} className="shrink-0 text-slate-600" aria-hidden="true" />
+                  {contact.availability}
                 </li>
               )}
               {contact.email && (

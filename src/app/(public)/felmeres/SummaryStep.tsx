@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { ErrorSummary } from './ErrorSummary';
 import type { Step } from './StepIndicator';
 import type { CartLine, RequestForm, SubmitError } from './requestForm';
+import { PriceNotes } from './PriceNotes';
 
 type Props = {
   // A lépés címe: lépésváltáskor ez kap fókuszt
@@ -68,6 +69,7 @@ export function SummaryStep({ headingRef, lines, total, form, submitError, attem
                 <span className="font-heading text-3xl font-bold tabular-nums text-ink">{formatPrice(total)}</span>
               </div>
               <p className="mt-1 text-sm text-slate-600">A végleges árat egyeztetés után rögzítjük.</p>
+              <PriceNotes className="mt-3" />
             </div>
           </div>
 

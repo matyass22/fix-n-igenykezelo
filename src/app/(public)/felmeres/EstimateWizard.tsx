@@ -12,6 +12,7 @@ import { submitAppointment } from './actions';
 import { useCart } from './useCart';
 import { ServicePicker } from './ServicePicker';
 import { CartPanel, MobileCartBar } from './CartSummary';
+import { PriceNotes } from './PriceNotes';
 import { ContactFields } from './ContactFields';
 import { ErrorSummary } from './ErrorSummary';
 import { StepIndicator, type Step } from './StepIndicator';
@@ -159,6 +160,7 @@ export default function EstimateWizard({
                 Küldjön hibabejelentést
               </Link>
             </p>
+            <PriceNotes className="mt-5 lg:hidden" />
             {/* Mobilon hely a rögzített kosársávnak, hogy ne takarja a lista végét */}
             <div className="h-28 lg:hidden" aria-hidden="true" />
           </section>

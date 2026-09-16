@@ -20,7 +20,7 @@ export function SiteFooter() {
     contact.phone && { icon: Phone, label: 'Telefon', value: contact.phone, href: phoneHref(contact.phone) },
     contact.email && { icon: Mail, label: 'E-mail', value: contact.email, href: `mailto:${contact.email}` },
     contact.serviceArea && { icon: MapPin, label: 'Szolgáltatási terület', value: contact.serviceArea },
-    contact.address && { icon: Building2, label: 'Cím', value: contact.address },
+    contact.address && { icon: Building2, label: 'Székhely', value: contact.address },
     contact.availability && { icon: Clock, label: 'Elérhetőség', value: contact.availability },
   ].filter((item): item is ContactItem => typeof item === 'object');
 
