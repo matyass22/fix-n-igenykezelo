@@ -59,6 +59,19 @@ type Company = {
     warrantyDetails: string;
   };
   // Akik technikailag hozzáférhetnek az ügyféladathoz
+  // A vásárlási feltételek oldal nyitott pontjai. Üresen fejlesztéskor jelölés, élesben kimarad a szakasz
+  terms: {
+    payment: string;
+    cancellation: string;
+    earlyStart: string;
+    customerMaterial: string;
+  };
+  // Panaszkezelés
+  complaints: {
+    email: string;
+    responseTime: string;
+    arbitrationBoard: { name: string; address: string; email: string; phone: string };
+  };
   processors: { name: string; role: string; location: string }[];
   stats: CompanyStat[];
   projects: CompanyProject[];
@@ -91,6 +104,17 @@ export const COMPANY: Company = {
     retentionUnrealized: '',
     retentionCompleted: '',
     warrantyDetails: '',
+  },
+  terms: {
+    payment: '',
+    cancellation: '',
+    earlyStart: '',
+    customerMaterial: '',
+  },
+  complaints: {
+    email: 'info@fixn.example',
+    responseTime: '',
+    arbitrationBoard: { name: '', address: '', email: '', phone: '' },
   },
   processors: [
     { name: 'Vercel Inc.', role: 'a weboldal tárhelye és futtatása', location: 'szerverek: Frankfurt (EU)' },
