@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Building2, Clock, Mail, MapPin, Phone, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { Building2, CalendarClock, Clock, Mail, MapPin, MessageCircle, Phone, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { COMPANY, phoneHref } from '@/lib/company';
 import { Wordmark } from '@/components/ui/Wordmark';
 import { NAV_LINKS } from './navLinks';
@@ -21,7 +21,9 @@ export function SiteFooter() {
     contact.email && { icon: Mail, label: 'E-mail', value: contact.email, href: `mailto:${contact.email}` },
     contact.serviceArea && { icon: MapPin, label: 'Szolgáltatási terület', value: contact.serviceArea },
     contact.address && { icon: Building2, label: 'Székhely', value: contact.address },
-    contact.availability && { icon: Clock, label: 'Elérhetőség', value: contact.availability },
+    contact.availability && { icon: Clock, label: 'Telefonos elérhetőség', value: contact.availability },
+    contact.workAvailability && { icon: CalendarClock, label: 'Munkavégzés', value: contact.workAvailability },
+    contact.facebook && { icon: MessageCircle, label: 'Facebook', value: 'Facebook oldal', href: contact.facebook },
   ].filter((item): item is ContactItem => typeof item === 'object');
 
   return (

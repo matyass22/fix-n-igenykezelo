@@ -24,10 +24,18 @@ export default function PanaszkezelesPage() {
             <a href={`mailto:${complaints.email}`} className="font-medium text-brand hover:underline">{complaints.email}</a>
           </li>
           <li>
-            <span className="text-slate-600">Telefon: </span>
+            <span className="text-slate-600">Telefon vagy SMS: </span>
             <a href={phoneHref(contact.phone)} className="font-medium text-brand hover:underline">{contact.phone}</a>
             <span className="text-slate-600"> ({contact.availability})</span>
           </li>
+          {contact.facebook && (
+            <li>
+              <span className="text-slate-600">Facebook: </span>
+              <a href={contact.facebook} target="_blank" rel="noopener noreferrer" className="font-medium text-brand hover:underline">
+                Fix-N Karbantartás
+              </a>
+            </li>
+          )}
           <li>
             <span className="text-slate-600">Levélben: </span>
             <span className="font-medium text-ink">{legalName}, {contact.address}</span>

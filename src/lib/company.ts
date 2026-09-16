@@ -38,6 +38,10 @@ type Company = {
     address: string;
     serviceArea: string;
     availability: string;
+    // Mikor dolgoznak (a telefonos elérhetőségtől külön)
+    workAvailability: string;
+    // Közösségi oldal, ahol panaszt is lehet jelezni
+    facebook: string;
   };
   // Az árakra vonatkozó tények. Egy helyen, mert több oldalon is megjelennek
   pricing: {
@@ -93,7 +97,9 @@ export const COMPANY: Company = {
     privacyEmail: 'adatvedelem@fixn.example',
     address: '6000 Kecskemét, Példa utca 1.',
     serviceArea: 'Kecskemét 100 km-es körzete',
-    availability: 'Telefonon hétfőtől péntekig 8:00–16:00',
+    availability: 'Hétköznap 0–24, hétvégén 7:00–22:00',
+    workAvailability: 'Megbeszélés szerint',
+    facebook: '',
   },
   pricing: {
     vatNote: 'A vállalkozó alanyi adómentes, az árak áfát nem tartalmaznak.',
@@ -103,20 +109,20 @@ export const COMPANY: Company = {
   },
   legal: {
     effectiveDate: '',
-    retentionUnrealized: '',
-    retentionCompleted: '',
+    retentionUnrealized: 'A beküldéstől számított 1 év.',
+    retentionCompleted: 'A munka befejezésétől számított 5 év.',
     warrantyDetails: '',
   },
   terms: {
-    payment: '',
-    cancellation: '',
+    payment: 'A munkadíjat a munka elvégzése után kell fizetni, készpénzzel vagy átutalással. Egymillió forint feletti munkadíjnál a végösszeg 25 százaléka előlegként fizetendő. A számlát papíron, a helyszínen adjuk át.',
+    cancellation: 'A megbeszélt munkát díjmentesen lemondhatja. Ha a lemondás a kiszállás vagy a helyszíni felmérés után történik, azok költségét felszámítjuk.',
     earlyStart: '',
-    customerMaterial: '',
+    customerMaterial: 'Az Ön által hozott anyagot beépítjük, de arra garanciát nem vállalunk. A munkavégzésre adott garanciát ez nem érinti.',
     acknowledgement: '',
   },
   complaints: {
     email: 'info@fixn.example',
-    responseTime: '',
+    responseTime: 'Írásbeli panaszra 14 napon belül válaszolunk.',
     arbitrationBoard: { name: '', address: '', email: '', phone: '' },
   },
   processors: [
