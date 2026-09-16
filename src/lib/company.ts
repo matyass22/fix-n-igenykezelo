@@ -65,6 +65,8 @@ type Company = {
     cancellation: string;
     earlyStart: string;
     customerMaterial: string;
+    // Mennyi időn belül jelentkezünk a beküldött igényre
+    acknowledgement: string;
   };
   // Panaszkezelés
   complaints: {
@@ -110,6 +112,7 @@ export const COMPANY: Company = {
     cancellation: '',
     earlyStart: '',
     customerMaterial: '',
+    acknowledgement: '',
   },
   complaints: {
     email: 'info@fixn.example',

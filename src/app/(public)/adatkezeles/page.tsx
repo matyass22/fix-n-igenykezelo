@@ -54,6 +54,10 @@ export default function AdatkezelesPage() {
         <p>
           A munka egyeztetése után belső megjegyzést fűzhetünk a jegyhez, és naplózzuk, ki és mikor módosította. Ezt csak mi látjuk.
         </p>
+        <p>
+          Ezek megadása nem kötelező, de elérhetőség nélkül nem tudjuk felvenni Önnel a kapcsolatot, és ajánlatot sem tudunk adni.
+          Más célra nem kérünk adatot, és automatizált döntéshozatalt vagy profilalkotást nem végzünk.
+        </p>
       </LegalSection>
 
       <LegalSection title="Meddig őrizzük">
@@ -70,6 +74,10 @@ export default function AdatkezelesPage() {
           />
         </dl>
         <p>A határidő letelte után a jegyet a benne lévő adatokkal együtt véglegesen töröljük.</p>
+        <p>
+          A kiállított számlákra külön szabály vonatkozik: azokat a számviteli előírások szerint 8 évig meg kell őrizni. A számlák nem
+          ezen a weboldalon készülnek.
+        </p>
       </LegalSection>
 
       <LegalSection title="Ki fér hozzá az adataihoz">
@@ -98,6 +106,27 @@ export default function AdatkezelesPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Hogyan védjük az adatait">
+        <ul className="ml-5 list-disc space-y-1">
+          <li>A weboldal titkosított kapcsolaton keresztül érhető el.</li>
+          <li>Az admin felülethez belépés kell; a jelszót nem tároljuk visszafejthető formában.</li>
+          <li>Az adatbázis jelszóval védett, és csak a weboldal éri el.</li>
+          <li>Minden jegymódosítás naplózva van: ki, mikor, mit változtatott.</li>
+          <li>Az adatokhoz csak a vállalkozó fér hozzá, a technikai szolgáltatókon kívül.</li>
+        </ul>
+        <p>
+          Ha mégis adatvédelmi incidens történik, a szükséges intézkedéseket megtesszük, és ha az Önre nézve kockázattal jár,
+          tájékoztatjuk róla.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Gyermekek adatai">
+        <p>
+          A szolgáltatás felnőtteknek szól. Tudatosan nem kérünk és nem kezelünk 16 év alatti személyek adatait. Ha ilyen adat mégis
+          hozzánk kerül, töröljük.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Milyen jogai vannak">
         <ul className="ml-5 list-disc space-y-1">
           <li>Kérheti, hogy tájékoztassuk, milyen adatot tárolunk Önről, és másolatot kérhet róla.</li>
@@ -122,6 +151,9 @@ export default function AdatkezelesPage() {
           <a href="mailto:ugyfelszolgalat@naih.hu" className="text-brand hover:underline">ugyfelszolgalat@naih.hu</a>,{' '}
           <a href="https://naih.hu" target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">naih.hu</a>.
         </p>
+        <p>
+          Jogai megsértése esetén bírósághoz is fordulhat. A pert a lakóhelye szerinti törvényszék előtt is megindíthatja.
+        </p>
       </LegalSection>
 
       <LegalSection title="A tájékoztató hatálya">
@@ -130,6 +162,10 @@ export default function AdatkezelesPage() {
         ) : (
           <Missing label="a tájékoztató hatálybalépésének dátuma" field="legal.effectiveDate" />
         )}
+        <p>
+          A tájékoztatót módosíthatjuk, ha az adatkezelés megváltozik. A módosítás a közzétételtől hatályos, és a már megkezdett
+          adatkezeléseket nem érinti hátrányosan.
+        </p>
         <p>
           A vállalkozás adatai az{' '}
           <Link href="/impresszum" className="font-semibold text-brand hover:underline">impresszumban</Link> találhatók.
