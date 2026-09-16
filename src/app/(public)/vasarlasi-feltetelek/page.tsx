@@ -5,21 +5,32 @@ import { LegalPage, LegalSection, Missing } from '../_components/LegalText';
 
 export const metadata: Metadata = {
   title: 'Vásárlási feltételek',
-  description: 'Hogyan jön létre a megállapodás, mit tartalmaz az ár, hogyan lehet fizetni, lemondani és elállni.',
+  description: 'Hogyan jön létre a megállapodás, mit tartalmaz a becslés, hogyan lehet fizetni, lemondani és elállni, és milyen szavatosság jár.',
 };
 
 export default function VasarlasiFeltetelekPage() {
-  const { legalName, guarantee, pricing, terms, legal } = COMPANY;
+  const { name, legalName, taxNumber, registrationNumber, contact, guarantee, pricing, terms, legal, processors } = COMPANY;
 
   return (
     <LegalPage
       title="Vásárlási feltételek"
       lead="Hogyan jön létre a megállapodás, mit tartalmaz a becslés, és mire számíthat a munka előtt és után."
     >
+      <LegalSection title="A szolgáltató">
+        <p>
+          {name} ({legalName}), nyilvántartási szám: {registrationNumber}, adószám: {taxNumber}, székhely: {contact.address}.
+          Elérhetőség: {contact.phone}, {contact.email}. További adatok az{' '}
+          <Link href="/impresszum" className="font-semibold text-brand hover:underline">impresszumban</Link>.
+        </p>
+        <p>
+          A weboldalt a {processors[0]?.name} üzemelteti, az adatbázist a {processors[1]?.name} biztosítja.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Kire vonatkozik">
         <p>
-          Ezek a feltételek a {legalName} által vállalt karbantartási, javítási és felújítási munkákra vonatkoznak,
-          ha az igény ezen a weboldalon indult.
+          Ezek a feltételek a {legalName} által vállalt karbantartási, javítási és felújítási munkákra vonatkoznak, ha az igény
+          ezen a weboldalon indult.
         </p>
       </LegalSection>
 
@@ -29,9 +40,18 @@ export default function VasarlasiFeltetelekPage() {
           után munkatársunk felveszi Önnel a kapcsolatot, és egyeztetjük a munka tartalmát, időpontját és árát.
         </p>
         <p>
-          A megállapodás ekkor, a telefonos vagy helyszíni egyeztetéskor jön létre. Az árkalkulátorban látott összeg
-          becslés, nem végleges ár.
+          A megállapodás ekkor, a telefonos vagy helyszíni egyeztetéskor jön létre, magyar nyelven. A weboldalon beküldött igényt
+          nem iktatjuk írásba foglalt szerződésként, de a beküldött adatokat megőrizzük.
         </p>
+        <p>
+          Az adatait a küldés előtt ellenőrizheti: az áttekintés lépésben a „Módosítás” gombbal visszaléphet, és javíthatja a
+          kiválasztott munkákat vagy az elérhetőségét.
+        </p>
+        {terms.acknowledgement ? (
+          <p>{terms.acknowledgement}</p>
+        ) : (
+          <Missing label="mennyi időn belül jelentkezünk a beküldött igényre" field="terms.acknowledgement" />
+        )}
       </LegalSection>
 
       <LegalSection title="Árak">
@@ -42,8 +62,8 @@ export default function VasarlasiFeltetelekPage() {
           <li>{pricing.surchargeNote}</li>
         </ul>
         <p>
-          Ha a helyszínen kiderül, hogy a tervezettnél több munka szükséges, új becslést adunk. A többletmunkát csak az Ön
-          jóváhagyása után kezdjük el.
+          Az árkalkulátorban látott összeg becslés, nem végleges ár. Ha a helyszínen kiderül, hogy a tervezettnél több munka
+          szükséges, új becslést adunk. A többletmunkát csak az Ön jóváhagyása után kezdjük el.
         </p>
       </LegalSection>
 
@@ -57,24 +77,55 @@ export default function VasarlasiFeltetelekPage() {
 
       <LegalSection title="Elállási jog">
         <p>
-          Ha Ön fogyasztó, és a megállapodás telefonon vagy más módon, a vállalkozó üzlethelyiségén kívül jött létre,
-          a szerződéstől <span className="font-medium text-ink">14 napon belül</span> indokolás nélkül elállhat.
+          Ha Ön fogyasztó, és a megállapodás telefonon vagy más módon, a vállalkozó üzlethelyiségén kívül jött létre, a
+          szerződéstől <span className="font-medium text-ink">14 napon belül</span> indokolás nélkül elállhat.
         </p>
         <p>
-          Ha azt kéri, hogy a munkát a 14 napon belül kezdjük el, ezt kifejezetten kérnie kell. Ilyenkor a már elvégzett
-          munka arányos díja akkor is megilleti a vállalkozót, ha később eláll, és a teljesen elvégzett munka után az
-          elállási jog megszűnik.
+          Ha azt kéri, hogy a munkát a 14 napon belül kezdjük el, ezt kifejezetten kérnie kell. Ilyenkor a már elvégzett munka
+          arányos díja akkor is megilleti a vállalkozót, ha később eláll, és a teljesen elvégzett munka után az elállási jog
+          megszűnik.
         </p>
         {terms.earlyStart ? <p>{terms.earlyStart}</p> : <Missing label="hogyan rögzítjük a 14 napon belüli kezdésre vonatkozó kérést" field="terms.earlyStart" />}
       </LegalSection>
 
-      <LegalSection title="Garancia">
+      <LegalSection title="Szavatosság és garancia">
+        <p>
+          Hibás teljesítés esetén Önt fogyasztóként <span className="font-medium text-ink">kellékszavatossági jog</span> illeti
+          meg: kérheti a hiba kijavítását, és ha ez nem lehetséges vagy aránytalan, árleszállítást vagy a díj visszatérítését. Ezt
+          az igényt a teljesítéstől számított két éven belül érvényesítheti.
+        </p>
         <p>{guarantee}.</p>
-        {legal.warrantyDetails ? <p>{legal.warrantyDetails}</p> : <Missing label="a garancia időtartama és tárgya (munkadíj, beépített anyag)" field="legal.warrantyDetails" />}
+        {legal.warrantyDetails ? (
+          <p>{legal.warrantyDetails}</p>
+        ) : (
+          <Missing label="a vállalt garancia időtartama és tárgya (munkadíj, beépített anyag)" field="legal.warrantyDetails" />
+        )}
       </LegalSection>
 
       <LegalSection title="Az Ön által biztosított anyag">
-        {terms.customerMaterial ? <p>{terms.customerMaterial}</p> : <Missing label="beépítünk-e ügyfél által hozott anyagot, és arra milyen garancia jár" field="terms.customerMaterial" />}
+        {terms.customerMaterial ? (
+          <p>{terms.customerMaterial}</p>
+        ) : (
+          <Missing label="beépítünk-e ügyfél által hozott anyagot, és arra milyen garancia jár" field="terms.customerMaterial" />
+        )}
+      </LegalSection>
+
+      <LegalSection title="Felelősség">
+        <p>
+          A munkát a szakma szabályai szerint végezzük. Nem vállalunk felelősséget az Ön által biztosított anyag hibájából eredő
+          károkért, és azokért a hibákért sem, amelyek a munka megkezdése előtt már fennálltak, de a helyszínen nem voltak
+          láthatók. Ezekről a felmérés vagy a munka során tájékoztatjuk.
+        </p>
+        <p>
+          A fogyasztót a jogszabály alapján megillető jogokat ez a szakasz nem korlátozza.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="A weboldal tartalma">
+        <p>
+          A weboldalon szereplő szövegek, árak és képek a {legalName} tulajdonát képezik. Másolásuk és más célra való
+          felhasználásuk előzetes engedély nélkül nem megengedett.
+        </p>
       </LegalSection>
 
       <LegalSection title="Panasz és adatkezelés">
@@ -82,9 +133,18 @@ export default function VasarlasiFeltetelekPage() {
           Panaszát a{' '}
           <Link href="/panaszkezeles" className="font-semibold text-brand hover:underline">panaszkezelés</Link> oldalon leírt módon
           teheti meg. Az adatairól az{' '}
-          <Link href="/adatkezeles" className="font-semibold text-brand hover:underline">adatkezelési tájékoztató</Link> szól,
-          a vállalkozás adatai pedig az{' '}
-          <Link href="/impresszum" className="font-semibold text-brand hover:underline">impresszumban</Link> találhatók.
+          <Link href="/adatkezeles" className="font-semibold text-brand hover:underline">adatkezelési tájékoztató</Link> szól.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="A feltételek hatálya és módosítása">
+        {legal.effectiveDate ? (
+          <p>Hatályos: {legal.effectiveDate}.</p>
+        ) : (
+          <Missing label="a feltételek hatálybalépésének dátuma" field="legal.effectiveDate" />
+        )}
+        <p>
+          A feltételeket módosíthatjuk. A módosítás a közzétételtől hatályos, és a már létrejött megállapodásokat nem érinti.
         </p>
       </LegalSection>
     </LegalPage>
