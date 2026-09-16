@@ -76,6 +76,13 @@ export default function PanaszkezelesPage() {
               </li>
             )}
             {board.phone && <li>{board.phone}</li>}
+            {board.web && (
+              <li>
+                <a href={board.web} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">
+                  {board.web.replace('https://', '')}
+                </a>
+              </li>
+            )}
           </ul>
         ) : (
           <Missing

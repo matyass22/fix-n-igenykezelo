@@ -76,7 +76,7 @@ type Company = {
   complaints: {
     email: string;
     responseTime: string;
-    arbitrationBoard: { name: string; address: string; email: string; phone: string };
+    arbitrationBoard: { name: string; address: string; email: string; phone: string; web: string };
   };
   processors: { name: string; role: string; location: string }[];
   stats: CompanyStat[];
@@ -123,7 +123,14 @@ export const COMPANY: Company = {
   complaints: {
     email: 'info@fixn.example',
     responseTime: 'Írásbeli panaszra 14 napon belül válaszolunk.',
-    arbitrationBoard: { name: '', address: '', email: '', phone: '' },
+    // 2024. január 1-től a Csongrád-Csanád vármegyei testület illetékes Csongrád-Csanád, Bács-Kiskun és Békés vármegyére is
+    arbitrationBoard: {
+      name: 'Csongrád-Csanád Vármegyei Békéltető Testület',
+      address: '6721 Szeged, Párizsi krt. 8-12.',
+      email: 'bekelteto.testulet@cskik.hu',
+      phone: '+36 62 549 392 (kedden és csütörtökön 9 és 12 óra között)',
+      web: 'https://www.bekeltetes-csongrad.hu',
+    },
   },
   processors: [
     { name: 'Vercel Inc.', role: 'a weboldal tárhelye és futtatása', location: 'szerverek: Frankfurt (EU)' },
