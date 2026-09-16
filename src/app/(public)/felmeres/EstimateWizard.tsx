@@ -15,6 +15,7 @@ import { CartPanel, MobileCartBar } from './CartSummary';
 import { ContactFields } from './ContactFields';
 import { ErrorSummary } from './ErrorSummary';
 import { StepIndicator, type Step } from './StepIndicator';
+import { HoneypotField, useSubmitGuard } from './submitGuard';
 import { SummaryStep } from './SummaryStep';
 import {
   CONTACT_FIELDS, buildPayload, pickErrors, validatePayload, type RequestForm, type SubmitError,
@@ -65,6 +66,7 @@ export default function EstimateWizard({
   // Minden sikertelen kísérlet új fókuszt ad a hibaösszesítőnek
   const [attempt, setAttempt] = useState(0);
   const submittedRef = useRef(false);
+  const { trap, setTrap, getGuard } = useSubmitGuard();
 
   // Az üres kosár hibája csak addig látszik, amíg tényleg üres a kosár
   const visibleCartError = lines.length === 0 ? cartError : null;
@@ -116,7 +118,7 @@ export default function EstimateWizard({
     setSubmitError(null);
 
     try {
-      const result = await submitAppointment(payload);
+      const result = await submitAppointment(payload, getGuard());
       if (result.ok) {
         submittedRef.current = true;
         clear();
@@ -181,6 +183,7 @@ export default function EstimateWizard({
             <p className="mt-1 text-slate-600">Ezeken az elérhetőségeken keressük a részletek egyeztetéséhez.</p>
 
             <form noValidate onSubmit={continueFromContact} className="mt-6 space-y-6">
+              <HoneypotField value={trap} onChange={setTrap} />
               {showContactErrors && !contactValid && (
                 <ErrorSummary message="Kérjük, javítsa a hibásan kitöltött mezőket." fieldErrors={contactErrors} focusKey={attempt} />
               )}

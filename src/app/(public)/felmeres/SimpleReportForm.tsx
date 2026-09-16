@@ -10,6 +10,7 @@ import { submitAppointment } from './actions';
 import { ContactFields } from './ContactFields';
 import { ErrorSummary } from './ErrorSummary';
 import { buildPayload, validatePayload, type RequestForm, type SubmitError } from './requestForm';
+import { HoneypotField, useSubmitGuard } from './submitGuard';
 
 // Általános hibabejelentés: annak, aki nem tudja pontosan, milyen munka kell
 export default function SimpleReportForm({
@@ -26,6 +27,7 @@ export default function SimpleReportForm({
   const [serverError, setServerError] = useState<SubmitError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const { trap, setTrap, getGuard } = useSubmitGuard();
 
   const payload = buildPayload('SIMPLE', form, []);
   const clientErrors = validatePayload(payload);
@@ -43,7 +45,7 @@ export default function SimpleReportForm({
 
     setIsSubmitting(true);
     try {
-      const result = await submitAppointment(payload);
+      const result = await submitAppointment(payload, getGuard());
       if (result.ok) {
         router.push('/felmeres/sikeres');
         return;
@@ -63,6 +65,7 @@ export default function SimpleReportForm({
   return (
     <Card className="max-w-2xl p-6 md:p-8">
       <form noValidate onSubmit={handleSubmit} aria-label="Hibabejelentés" className="space-y-6">
+        <HoneypotField value={trap} onChange={setTrap} />
         {summaryMessage && <ErrorSummary message={summaryMessage} fieldErrors={shownErrors} focusKey={attempt} />}
 
         <ContactFields variant="report" form={form} errors={shownErrors} onChange={onFieldChange} categoryNames={categoryNames} />
