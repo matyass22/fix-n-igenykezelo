@@ -5,8 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
-import type { TicketWithItems } from '../../dashboard/DashboardClient';
-import { CATEGORY_NAMES, formatPrice } from '@/lib/constants';
+import type { TicketWithItems } from '@/lib/types';
+import { formatPrice } from '@/lib/constants';
+import { buttonClasses } from '@/components/ui/button';
+import { Card } from '@/components/ui/Card';
+import { Field, Input, Select, Textarea } from '@/components/ui/Field';
+import { dashboardHref } from '../../dashboard/tabs';
 import { updateTicket, type TicketUpdateResult } from './actions';
 
 type ItemRow = {
@@ -21,9 +25,8 @@ type ItemRow = {
 
 type UpdateError = Extract<TicketUpdateResult, { ok: false }>;
 
-const inputClass = "w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand-ring aria-invalid:border-red-500";
-const labelClass = "block text-xs font-bold text-slate-500 uppercase mb-1";
-const sectionClass = "bg-white p-6 rounded-2xl shadow-sm border border-slate-200";
+// Panelcím: a kis címek a törzsszöveg betűjével, a keskeny címsorbetű a nagy címeknek jár
+const PANEL_HEADING = 'font-sans text-lg font-semibold';
 
 const FIELD_LABELS: Record<string, string> = {
   guestName: 'Név',
@@ -40,9 +43,19 @@ const toNumber = (value: string) => (value.trim() === '' ? -1 : Number(value));
 
 const lineTotal = (row: ItemRow) => (Number(row.unitPrice) || 0) * (Number(row.quantity) || 0);
 
-export default function TicketEditForm({ ticket, services }: { ticket: TicketWithItems; services: ServiceCatalog[] }) {
+export default function TicketEditForm({
+  ticket,
+  services,
+  categoryNames,
+}: {
+  ticket: TicketWithItems;
+  services: ServiceCatalog[];
+  // Szakág → név, az admin által megadott sorrendben
+  categoryNames: Record<ServiceCategory, string>;
+}) {
   const router = useRouter();
   const errorRef = useRef<HTMLDivElement>(null);
+  const backHref = dashboardHref(ticket.status);
 
   const [form, setForm] = useState({
     guestName: ticket.guestName,
@@ -90,20 +103,6 @@ export default function TicketEditForm({ ticket, services }: { ticket: TicketWit
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const fieldProps = (name: keyof typeof form) => ({
-    id: `jegy-${name}`,
-    name,
-    value: form[name],
-    onChange: handleChange,
-    'aria-invalid': fieldErrors[name] ? true : undefined,
-    'aria-describedby': fieldErrors[name] ? `jegy-${name}-hiba` : undefined,
-  });
-
-  const fieldError = (name: keyof typeof form) => {
-    const message = fieldErrors[name]?.[0];
-    return message ? <p id={`jegy-${name}-hiba`} className="mt-1 text-sm font-medium text-red-600">{message}</p> : null;
   };
 
   const updateItem = (catalogId: string, patch: Partial<ItemRow>) => {
@@ -157,7 +156,7 @@ export default function TicketEditForm({ ticket, services }: { ticket: TicketWit
       });
 
       if (result.ok) {
-        router.push('/admin/dashboard');
+        router.push(backHref);
         return;
       }
       setError(result);
@@ -170,17 +169,16 @@ export default function TicketEditForm({ ticket, services }: { ticket: TicketWit
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-      <div className="lg:col-span-2 flex flex-col gap-6">
-
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex flex-col gap-6">
         {error && (
-          <div ref={errorRef} role="alert" tabIndex={-1} className="p-4 rounded-xl border border-red-200 bg-red-50 text-sm text-red-700">
-            <div className="flex items-start gap-3 font-medium">
-              <AlertCircle size={20} className="flex-shrink-0" aria-hidden="true" />
-              <span>{error.message}</span>
-            </div>
+          <div ref={errorRef} role="alert" tabIndex={-1} className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800 focus:outline-none">
+            <p className="flex items-start gap-2 font-semibold">
+              <AlertCircle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+              {error.message}
+            </p>
             {errorEntries.length > 0 && (
-              <ul className="mt-2 ml-8 list-disc space-y-1">
+              <ul className="ml-7 mt-2 list-disc space-y-1">
                 {errorEntries.map(([name, messages]) => (
                   <li key={name}>{FIELD_LABELS[name] ?? name}: {messages?.[0]}</li>
                 ))}
@@ -189,228 +187,220 @@ export default function TicketEditForm({ ticket, services }: { ticket: TicketWit
           </div>
         )}
 
-        {/* ÜGYFÉL ADATAI */}
-        <section aria-labelledby="ugyfel-cim" className={sectionClass}>
-          <h2 id="ugyfel-cim" className="text-lg font-bold text-slate-900 mb-4">Ügyfél adatai</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="jegy-guestName" className={labelClass}>Név</label>
-              <input type="text" {...fieldProps('guestName')} autoComplete="off" required maxLength={100} className={inputClass} />
-              {fieldError('guestName')}
-            </div>
-            <div>
-              <label htmlFor="jegy-guestPhone" className={labelClass}>Telefonszám</label>
-              <input type="tel" {...fieldProps('guestPhone')} autoComplete="off" required maxLength={30} className={inputClass} />
-              {fieldError('guestPhone')}
-            </div>
-            <div>
-              <label htmlFor="jegy-guestEmail" className={labelClass}>E-mail (opcionális)</label>
-              <input type="email" {...fieldProps('guestEmail')} autoComplete="off" maxLength={254} className={inputClass} />
-              {fieldError('guestEmail')}
-            </div>
-            <div>
-              <label htmlFor="jegy-category" className={labelClass}>Szakág</label>
-              <select {...fieldProps('category')} className={inputClass}>
-                <option value="">Nincs megadva</option>
-                {Object.entries(CATEGORY_NAMES).map(([key, label]) => (
-                  <option key={key} value={key}>{label}</option>
-                ))}
-              </select>
-              {fieldError('category')}
-            </div>
-            <div className="md:col-span-2">
-              <label htmlFor="jegy-address" className={labelClass}>Cím</label>
-              <input type="text" {...fieldProps('address')} autoComplete="off" required maxLength={200} className={inputClass} />
-              {fieldError('address')}
-            </div>
-          </div>
-        </section>
-
-        {/* ÜGYFÉL LEÍRÁSA (csak olvasható) */}
-        <section aria-labelledby="leiras-cim" className={sectionClass}>
-          <h2 id="leiras-cim" className="text-lg font-bold text-slate-900">Az ügyfél leírása</h2>
-          <p className="text-sm text-slate-500 mt-1 mb-3">Az ügyfél saját szavai, nem szerkeszthető. Az egyeztetés részleteit a belső megjegyzésbe írd.</p>
-          <p className="whitespace-pre-line text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">
-            {ticket.description || 'Az ügyfél nem adott meg leírást.'}
-          </p>
-        </section>
-
-        {/* TÉTELEK */}
-        <section aria-labelledby="tetelek-cim" className={sectionClass}>
-          <h2 id="tetelek-cim" className="text-lg font-bold text-slate-900">Tételek</h2>
-          <p className="text-sm text-slate-500 mt-1 mb-4">Az egységár felülírható, alatta iránymutatásként a mostani katalógusár látszik.</p>
-
-          {fieldErrors.items?.[0] && (
-            <p className="mb-4 text-sm font-medium text-red-600">{fieldErrors.items[0]}</p>
-          )}
-
-          {items.length === 0 ? (
-            <p className="p-4 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-              Ezen a jegyen még nincs tétel. Adj hozzá az árlistából.
-            </p>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {items.map((row) => {
-                const rowId = (field: string) => `tetel-${row.catalogId}-${field}`;
-                const priceChanged = Number(row.unitPrice) !== row.catalogPrice;
-
-                return (
-                  <li key={row.catalogId} className="py-4 first:pt-0 last:pb-0">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="font-semibold text-slate-900">{row.name}</p>
-                        <p className="text-sm text-slate-500">Egység: {row.unit}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeItem(row.catalogId)}
-                        title="Eltávolítás"
-                        aria-label={`${row.name} eltávolítása`}
-                        className="p-2.5 bg-red-50 text-red-700 hover:bg-red-100 rounded-lg transition-colors"
-                      >
-                        <Trash2 size={18} aria-hidden="true" />
-                      </button>
-                    </div>
-
-                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3 items-start">
-                      <div>
-                        <label htmlFor={rowId('mennyiseg')} className={labelClass}>Mennyiség</label>
-                        <input
-                          id={rowId('mennyiseg')}
-                          type="number"
-                          inputMode="numeric"
-                          min="1"
-                          max="1000"
-                          step="1"
-                          value={row.quantity}
-                          onChange={(e) => updateItem(row.catalogId, { quantity: e.target.value })}
-                          className={inputClass}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor={rowId('egysegar')} className={labelClass}>Egységár (Ft)</label>
-                        <input
-                          id={rowId('egysegar')}
-                          type="number"
-                          inputMode="numeric"
-                          min="0"
-                          max="10000000"
-                          step="1"
-                          value={row.unitPrice}
-                          onChange={(e) => updateItem(row.catalogId, { unitPrice: e.target.value })}
-                          aria-describedby={rowId('katalogusar')}
-                          className={inputClass}
-                        />
-                        <p id={rowId('katalogusar')} className="mt-1 text-xs text-slate-500">
-                          Katalógusár: {formatPrice(row.catalogPrice)} / {row.unit}
-                        </p>
-                        {priceChanged && (
-                          <button
-                            type="button"
-                            onClick={() => updateItem(row.catalogId, { unitPrice: String(row.catalogPrice) })}
-                            className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-brand hover:text-brand-hover"
-                          >
-                            <RotateCcw size={12} aria-hidden="true" />
-                            Katalógusár visszaállítása
-                          </button>
-                        )}
-                      </div>
-                      <div className="col-span-2 sm:col-span-1 sm:text-right">
-                        <p className={labelClass}>Részösszeg</p>
-                        <p className="py-3 font-extrabold text-slate-900">{formatPrice(lineTotal(row))}</p>
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-
-          <div className="mt-6 pt-6 border-t border-slate-100">
-            <label htmlFor="uj-tetel" className={labelClass}>Tétel hozzáadása az árlistából</label>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <select id="uj-tetel" value={selectedServiceId} onChange={(e) => setSelectedServiceId(e.target.value)} className={inputClass}>
-                <option value="">Válassz szolgáltatást…</option>
-                {Object.entries(servicesByCategory).map(([category, list]) => (
-                  <optgroup key={category} label={CATEGORY_NAMES[category as ServiceCategory]}>
-                    {list?.map((service) => (
-                      <option key={service.id} value={service.id}>
-                        {service.name} – {formatPrice(service.price)} / {service.unit}
-                        {service.isActive ? '' : ' (ügyfelek elől rejtett)'}
-                      </option>
+        <Card className="p-5 sm:p-6">
+          <section aria-labelledby="ugyfel-cim">
+            <h2 id="ugyfel-cim" className={PANEL_HEADING}>Ügyfél adatai</h2>
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <Field idPrefix="jegy-" name="guestName" label="Név" required errors={fieldErrors.guestName}>
+                {(a11y) => <Input {...a11y} type="text" value={form.guestName} onChange={handleChange} autoComplete="off" maxLength={100} />}
+              </Field>
+              <Field idPrefix="jegy-" name="guestPhone" label="Telefonszám" required errors={fieldErrors.guestPhone}>
+                {(a11y) => <Input {...a11y} type="tel" value={form.guestPhone} onChange={handleChange} autoComplete="off" maxLength={30} />}
+              </Field>
+              <Field idPrefix="jegy-" name="guestEmail" label="E-mail" optionalLabel="nem kötelező" errors={fieldErrors.guestEmail}>
+                {(a11y) => <Input {...a11y} type="email" value={form.guestEmail} onChange={handleChange} autoComplete="off" maxLength={254} />}
+              </Field>
+              <Field idPrefix="jegy-" name="category" label="Szakág" optionalLabel="nem kötelező" errors={fieldErrors.category}>
+                {(a11y) => (
+                  <Select {...a11y} value={form.category} onChange={handleChange}>
+                    <option value="">Nincs megadva</option>
+                    {Object.entries(categoryNames).map(([key, label]) => (
+                      <option key={key} value={key}>{label}</option>
                     ))}
-                  </optgroup>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={addItem}
-                disabled={!selectedServiceId}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-slate-800 hover:bg-slate-900 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors whitespace-nowrap"
-              >
-                <Plus size={18} aria-hidden="true" />
-                Hozzáadás
-              </button>
+                  </Select>
+                )}
+              </Field>
+              <Field idPrefix="jegy-" name="address" label="Cím" required errors={fieldErrors.address} className="md:col-span-2">
+                {(a11y) => <Input {...a11y} type="text" value={form.address} onChange={handleChange} autoComplete="off" maxLength={200} />}
+              </Field>
             </div>
-          </div>
-        </section>
+          </section>
+        </Card>
 
-        {/* BELSŐ MEGJEGYZÉS */}
-        <section aria-labelledby="megjegyzes-cim" className={sectionClass}>
-          <h2 id="megjegyzes-cim" className="text-lg font-bold text-slate-900">
-            <label htmlFor="jegy-adminNote">Belső megjegyzés</label>
-          </h2>
-          <p id="jegy-adminNote-leiras" className="text-sm text-slate-500 mt-1 mb-3">
-            Csak az adminok látják, pl. az egyeztetés időpontja vagy a helyszíni körülmények.
-          </p>
-          <textarea
-            {...fieldProps('adminNote')}
-            aria-describedby={['jegy-adminNote-leiras', fieldErrors.adminNote ? 'jegy-adminNote-hiba' : null].filter(Boolean).join(' ')}
-            rows={5}
-            maxLength={2000}
-            className={`${inputClass} resize-y`}
-          />
-          {fieldError('adminNote')}
-        </section>
+        <Card className="p-5 sm:p-6">
+          <section aria-labelledby="leiras-cim">
+            <h2 id="leiras-cim" className={PANEL_HEADING}>Az ügyfél leírása</h2>
+            <p className="mt-1 text-sm text-slate-600">Az ügyfél saját szavai, nem szerkeszthető. Az egyeztetés részleteit a belső megjegyzésbe írd.</p>
+            <p className="mt-3 whitespace-pre-line rounded-lg border border-slate-200 bg-slate-50 p-4 text-slate-800">
+              {ticket.description || 'Az ügyfél nem adott meg leírást.'}
+            </p>
+          </section>
+        </Card>
+
+        <Card className="p-5 sm:p-6">
+          <section aria-labelledby="tetelek-cim">
+            <h2 id="tetelek-cim" className={PANEL_HEADING}>Tételek</h2>
+            <p className="mt-1 text-sm text-slate-600">Az egységár felülírható, alatta iránymutatásként a mostani katalógusár látszik.</p>
+
+            {fieldErrors.items?.[0] && <p className="mt-3 text-sm font-medium text-red-700">{fieldErrors.items[0]}</p>}
+
+            {items.length === 0 ? (
+              <p className="mt-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-slate-600">
+                Ezen a jegyen még nincs tétel. Adj hozzá az árlistából.
+              </p>
+            ) : (
+              <ul className="mt-4 divide-y divide-slate-200">
+                {items.map((row) => {
+                  const prefix = `tetel-${row.catalogId}-`;
+                  const priceChanged = Number(row.unitPrice) !== row.catalogPrice;
+
+                  return (
+                    <li key={row.catalogId} className="py-4 first:pt-0 last:pb-0">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <p className="font-semibold text-ink">{row.name}</p>
+                          <p className="text-sm text-slate-600">Egység: {row.unit}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeItem(row.catalogId)}
+                          aria-label={`${row.name} eltávolítása`}
+                          className={buttonClasses({ variant: 'danger-soft', size: 'icon-sm' })}
+                        >
+                          <Trash2 size={18} aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-2 items-start gap-3 sm:grid-cols-3">
+                        <Field idPrefix={prefix} name="quantity" label={<>Mennyiség<span className="sr-only">: {row.name}</span></>}>
+                          {(a11y) => (
+                            <Input
+                              {...a11y}
+                              type="number"
+                              inputMode="numeric"
+                              min={1}
+                              max={1000}
+                              step={1}
+                              value={row.quantity}
+                              onChange={(e) => updateItem(row.catalogId, { quantity: e.target.value })}
+                            />
+                          )}
+                        </Field>
+                        <Field
+                          idPrefix={prefix}
+                          name="unitPrice"
+                          label={<>Egységár (Ft)<span className="sr-only">: {row.name}</span></>}
+                          hint={
+                            <>
+                              Katalógusár: {formatPrice(row.catalogPrice)} / {row.unit}
+                              {priceChanged && (
+                                <button
+                                  type="button"
+                                  onClick={() => updateItem(row.catalogId, { unitPrice: String(row.catalogPrice) })}
+                                  className="mt-1 flex items-center gap-1 font-semibold text-brand hover:underline"
+                                >
+                                  <RotateCcw size={14} aria-hidden="true" />
+                                  Katalógusár visszaállítása
+                                </button>
+                              )}
+                            </>
+                          }
+                        >
+                          {(a11y) => (
+                            <Input
+                              {...a11y}
+                              type="number"
+                              inputMode="numeric"
+                              min={0}
+                              max={10_000_000}
+                              step={1}
+                              value={row.unitPrice}
+                              onChange={(e) => updateItem(row.catalogId, { unitPrice: e.target.value })}
+                            />
+                          )}
+                        </Field>
+                        <div className="col-span-2 sm:col-span-1 sm:text-right">
+                          <p className="mb-1.5 text-sm font-semibold text-ink">Részösszeg</p>
+                          <p className="py-2.5 font-semibold tabular-nums text-ink">{formatPrice(lineTotal(row))}</p>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            <div className="mt-6 border-t border-slate-200 pt-6">
+              <Field idPrefix="jegy-" name="uj-tetel" label="Tétel hozzáadása az árlistából">
+                {(a11y) => (
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <Select {...a11y} containerClassName="flex-1" value={selectedServiceId} onChange={(e) => setSelectedServiceId(e.target.value)}>
+                      <option value="">Válassz szolgáltatást…</option>
+                      {(Object.keys(categoryNames) as ServiceCategory[])
+                        .filter((category) => servicesByCategory[category])
+                        .map((category) => (
+                          <optgroup key={category} label={categoryNames[category]}>
+                            {servicesByCategory[category]?.map((service) => (
+                              <option key={service.id} value={service.id}>
+                                {service.name} – {formatPrice(service.price)} / {service.unit}
+                                {service.isActive ? '' : ' (ügyfelek elől rejtett)'}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                    </Select>
+                    <button type="button" onClick={addItem} disabled={!selectedServiceId} className={buttonClasses({ variant: 'secondary' })}>
+                      <Plus size={18} aria-hidden="true" />
+                      Hozzáadás
+                    </button>
+                  </div>
+                )}
+              </Field>
+            </div>
+          </section>
+        </Card>
+
+        <Card className="p-5 sm:p-6">
+          <Field
+            idPrefix="jegy-"
+            name="adminNote"
+            label="Belső megjegyzés"
+            hint="Csak az adminok látják, pl. az egyeztetés időpontja vagy a helyszíni körülmények."
+            errors={fieldErrors.adminNote}
+          >
+            {(a11y) => <Textarea {...a11y} rows={5} maxLength={2000} value={form.adminNote} onChange={handleChange} />}
+          </Field>
+        </Card>
       </div>
 
-      {/* ÖSSZESÍTÉS ÉS MENTÉS */}
-      <aside aria-labelledby="osszesites-cim" className="lg:sticky lg:top-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-        <h2 id="osszesites-cim" className="text-lg font-bold text-slate-900 mb-4">Összesítés</h2>
-        <dl className="space-y-3 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-slate-600">Eredeti becslés (ügyfél)</dt>
-            <dd className="font-bold text-slate-900 whitespace-nowrap">{formatPrice(originalTotal)}</dd>
-          </div>
-          {difference !== 0 && (
+      <aside aria-labelledby="osszesites-cim" className="lg:sticky lg:top-6">
+        <Card className="p-5 sm:p-6">
+          <h2 id="osszesites-cim" className={PANEL_HEADING}>Összesítés</h2>
+          <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-slate-600">Eltérés</dt>
-              <dd className="font-bold text-slate-700 whitespace-nowrap">{difference > 0 ? '+' : '−'}{formatPrice(Math.abs(difference))}</dd>
+              <dt className="text-slate-600">Eredeti becslés (ügyfél)</dt>
+              <dd className="whitespace-nowrap font-semibold tabular-nums text-ink">{formatPrice(originalTotal)}</dd>
             </div>
-          )}
-          <div className="flex justify-between items-end gap-4 pt-3 border-t border-slate-100">
-            <dt className="font-bold text-slate-900">Egyeztetett végösszeg</dt>
-            <dd className="text-xl font-extrabold text-brand whitespace-nowrap">{formatPrice(currentTotal)}</dd>
-          </div>
-        </dl>
+            {difference !== 0 && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-slate-600">Eltérés</dt>
+                <dd className="whitespace-nowrap font-semibold tabular-nums text-ink">
+                  {difference > 0 ? '+' : '−'}{formatPrice(Math.abs(difference))}
+                </dd>
+              </div>
+            )}
+            <div className="flex items-baseline justify-between gap-4 border-t border-slate-200 pt-3">
+              <dt className="font-semibold text-ink">Egyeztetett végösszeg</dt>
+              <dd className="whitespace-nowrap font-heading text-3xl font-bold tabular-nums text-ink">{formatPrice(currentTotal)}</dd>
+            </div>
+          </dl>
 
-        <div className="mt-6 flex flex-col gap-3">
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={isSaving}
-            className="w-full inline-flex items-center justify-center gap-2 py-3 bg-brand hover:bg-brand-hover disabled:bg-slate-300 disabled:text-slate-600 text-white font-bold rounded-xl transition-colors"
-          >
-            <Save size={18} aria-hidden="true" />
-            {isSaving ? 'Mentés...' : 'Módosítások mentése'}
-          </button>
-          <Link
-            href="/admin/dashboard"
-            className="w-full inline-flex items-center justify-center py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors"
-          >
-            Mégse
-          </Link>
-        </div>
+          <div className="mt-6 flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isSaving}
+              aria-busy={isSaving || undefined}
+              className={buttonClasses({ className: 'w-full' })}
+            >
+              <Save size={18} aria-hidden="true" />
+              {isSaving ? 'Mentés...' : 'Módosítások mentése'}
+            </button>
+            <Link href={backHref} className={buttonClasses({ variant: 'secondary', className: 'w-full' })}>
+              Mégse
+            </Link>
+          </div>
+        </Card>
       </aside>
     </div>
   );

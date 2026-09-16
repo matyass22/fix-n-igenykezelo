@@ -1,52 +1,91 @@
-import Link from 'next/link';
-import { ListChecks } from 'lucide-react';
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { Inbox } from 'lucide-react';
+import type { AppointmentStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/dal';
-import DashboardClient from './DashboardClient';
-import LogoutButton from '../LogoutButton';
+import { getCategoryNames } from '@/lib/categories';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { DASHBOARD_TABS, dashboardHref, tabFromParam } from './tabs';
+import { StatusTabs } from './StatusTabs';
+import { TicketCard } from './TicketCard';
+import { Pagination } from './Pagination';
 
-export default async function AdminDashboard() {
+export const metadata: Metadata = {
+  title: 'Diszpécser pult',
+};
+
+const PAGE_SIZE = 20;
+// Ennél nagyobb oldalszámmal nem terheljük az adatbázist
+const MAX_PAGE = 10_000;
+
+function parsePage(value: string | string[] | undefined) {
+  const page = Number(Array.isArray(value) ? value[0] : value);
+  return Number.isInteger(page) && page >= 1 ? Math.min(page, MAX_PAGE) : 1;
+}
+
+export default async function AdminDashboard({ searchParams }: PageProps<'/admin/dashboard'>) {
   await requireAdmin();
 
-  // Lekérjük az ÖSSZES jegyet, ÉS hozzácsatoljuk a kosár tartalmát!
-  const allTickets = await prisma.appointment.findMany({
-    orderBy: { createdAt: 'desc' },
-    include: {
-      items: {
-        include: {
-          serviceCatalog: true, // Ezzel tudjuk meg a munka nevét és egységét (pl. m2, db)
-        },
+  const params = await searchParams;
+  const tab = tabFromParam(params.ful);
+  const page = parsePage(params.oldal);
+
+  // Csak az aktív fül egy oldalát kérjük le; a fülek darabszámát egyetlen groupBy adja
+  const [statusCounts, tickets, categoryNames] = await Promise.all([
+    prisma.appointment.groupBy({ by: ['status'], _count: { _all: true } }),
+    prisma.appointment.findMany({
+      where: { status: tab.status },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      include: {
+        items: { include: { serviceCatalog: true } },
+        // Az „Előzmények (n)” linkhez elég a naplóbejegyzések száma
+        _count: { select: { logs: true } },
       },
-      // Az „Előzmények (n)” linkhez elég a naplóbejegyzések száma
-      _count: { select: { logs: true } },
-    },
-  });
+    }),
+    getCategoryNames(),
+  ]);
+
+  const counts = Object.fromEntries(DASHBOARD_TABS.map((item) => [item.status, 0])) as Record<AppointmentStatus, number>;
+  for (const row of statusCounts) counts[row.status] = row._count._all;
+
+  const total = counts[tab.status];
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  // Nem létező oldal (pl. az utolsó oldal utolsó jegyének áthelyezése után): az utolsó létező oldalra lépünk
+  if (page > pageCount) redirect(dashboardHref(tab.status, pageCount));
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-12">
-      <div className="max-w-5xl mx-auto">
+    <>
+      <PageHeader title="Diszpécser pult" description="Beérkezett igények és munkák státusz szerint" />
+      <StatusTabs activeKey={tab.key} counts={counts} />
 
-        <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold text-slate-900">Diszpécser Pult</h1>
-            <p className="text-slate-500 mt-2">Felmérési és munkavégzési igények kezelése</p>
+      <section aria-labelledby="ful-cim">
+        <h2 id="ful-cim" className="sr-only">
+          {tab.label}
+        </h2>
+
+        {tickets.length === 0 ? (
+          <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <span className="mb-3 flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+              <Inbox size={24} aria-hidden="true" />
+            </span>
+            <p className="text-lg font-semibold text-ink">{tab.emptyTitle}</p>
+            <p className="mt-1 max-w-md text-slate-600">{tab.emptyText}</p>
           </div>
+        ) : (
+          <ul className="space-y-4">
+            {tickets.map((ticket) => (
+              <li key={ticket.id}>
+                <TicketCard ticket={ticket} categoryNames={categoryNames} />
+              </li>
+            ))}
+          </ul>
+        )}
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/admin/katalogus"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl font-bold transition-colors"
-            >
-              <ListChecks size={20} aria-hidden="true" />
-              Árlista kezelése
-            </Link>
-            <LogoutButton />
-          </div>
-        </header>
-
-        <DashboardClient tickets={allTickets} />
-
-      </div>
-    </div>
+        <Pagination status={tab.status} page={page} pageCount={pageCount} total={total} pageSize={PAGE_SIZE} />
+      </section>
+    </>
   );
 }

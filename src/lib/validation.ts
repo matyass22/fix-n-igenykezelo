@@ -2,12 +2,16 @@ import { z } from 'zod';
 import { AppointmentStatus, ServiceCategory } from '@prisma/client';
 import { UNITS, type Unit } from '@/lib/constants';
 
-const text = (label: string, min: number, max: number) =>
+// Az ügyfélnek is megjelenő hibaüzenetek magázók; a csak admin felületen látható üzenetek tegezők maradhatnak
+
+// Az üzenet nem ismétli a mező nevét: a mező alatt a címke már ott van, a hibaösszesítő pedig maga írja elé
+// (a label paraméter csak a hívás olvashatóságát segíti)
+const text = (_label: string, min: number, max: number) =>
   z
     .string()
     .trim()
-    .min(min, `${label}: legalább ${min} karakter szükséges.`)
-    .max(max, `${label}: legfeljebb ${max} karakter lehet.`);
+    .min(min, `Legalább ${min} karakter szükséges.`)
+    .max(max, `Legfeljebb ${max} karakter lehet.`);
 
 export const idSchema = z.string().min(1).max(50);
 
@@ -15,7 +19,7 @@ const guestPhoneSchema = z
   .string()
   .trim()
   .max(30, 'Túl hosszú telefonszám.')
-  .refine((value) => value.replace(/\D/g, '').length >= 9, 'Adj meg egy érvényes telefonszámot.');
+  .refine((value) => value.replace(/\D/g, '').length >= 9, 'Adjon meg egy érvényes telefonszámot.');
 
 // Üres szövegből null lesz
 const optionalEmailSchema = z
@@ -49,7 +53,7 @@ export const appointmentSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.mode === 'SIMPLE' && data.description.length < 10) {
-      ctx.addIssue({ code: 'custom', path: ['description'], message: 'Írd le a problémát legalább 10 karakterben.' });
+      ctx.addIssue({ code: 'custom', path: ['description'], message: 'Írja le a problémát legalább 10 karakterben.' });
     }
 
     if (data.mode === 'WIZARD') {
@@ -57,13 +61,13 @@ export const appointmentSchema = z
         ctx.addIssue({ code: 'custom', path: ['guestEmail'], message: 'Az e-mail cím megadása kötelező.' });
       }
       if (data.items.length === 0) {
-        ctx.addIssue({ code: 'custom', path: ['items'], message: 'Válassz legalább egy szolgáltatást.' });
+        ctx.addIssue({ code: 'custom', path: ['items'], message: 'Válasszon legalább egy munkát.' });
       }
     }
 
     const ids = data.items.map((item) => item.catalogId);
     if (new Set(ids).size !== ids.length) {
-      ctx.addIssue({ code: 'custom', path: ['items'], message: 'Egy szolgáltatás csak egyszer szerepelhet a kosárban.' });
+      ctx.addIssue({ code: 'custom', path: ['items'], message: 'Egy munka csak egyszer szerepelhet a kosárban.' });
     }
   });
 
@@ -119,16 +123,55 @@ export type TicketUpdateInput = z.input<typeof ticketUpdateSchema>;
 
 const UNIT_VALUES = UNITS.map((unit) => unit.value) as [Unit, ...Unit[]];
 
+// Árlista tétel az admin űrlapról (minden érték szövegként érkezik)
 export const serviceSchema = z.object({
-  category: z.enum(ServiceCategory),
+  category: z.enum(ServiceCategory, { error: 'Válassz szakágat.' }),
   name: text('Megnevezés', 2, 150),
   description: z
     .string()
     .trim()
-    .max(1000)
+    .max(1000, 'Legfeljebb 1000 karakter lehet.')
     .transform((value) => value || null),
-  price: z.coerce.number().int().min(0).max(10_000_000),
-  unit: z.enum(UNIT_VALUES),
+  // Az üres mező ne váljon csendben 0 Ft-tá
+  price: z
+    .string()
+    .trim()
+    .min(1, 'Add meg az árat.')
+    .transform(Number)
+    .pipe(
+      z
+        .number({ error: 'Az ár szám legyen.' })
+        .int('Az ár egész szám legyen.')
+        .min(0, 'Az ár nem lehet negatív.')
+        .max(10_000_000, 'Az ár legfeljebb 10 000 000 Ft lehet.'),
+    ),
+  unit: z.enum(UNIT_VALUES, { error: 'Válassz egységet.' }),
+});
+
+// Szakág tartalma (főoldal). A munkalista szövegmezőből jön, soronként egy munka; az üres sorokat eldobjuk
+export const categoryContentSchema = z.object({
+  category: z.enum(ServiceCategory),
+  name: text('Név', 2, 100),
+  description: z
+    .string()
+    .trim()
+    .max(300, 'A rövid leírás legfeljebb 300 karakter lehet.')
+    .transform((value) => value || null),
+  jobs: z
+    .string()
+    .max(20_000, 'A munkalista túl hosszú.')
+    .transform((value) => value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))
+    .pipe(
+      z
+        .array(z.string().max(300, 'Egy munka legfeljebb 300 karakter lehet.'))
+        .max(40, 'Legfeljebb 40 munka adható meg.'),
+    ),
+  sortOrder: z.coerce
+    .number({ error: 'A sorrend egész szám legyen.' })
+    .int('A sorrend egész szám legyen.')
+    .min(0, 'A sorrend nem lehet negatív.')
+    .max(999, 'A sorrend legfeljebb 999 lehet.'),
+  showOnHome: z.boolean(),
 });
 
 // -------------------------------------------------------------

@@ -40,13 +40,15 @@ export async function deleteTicket(formData: FormData) {
   await changeStatus(admin, id, 'DELETED');
 }
 
-// 3. Végleges törlés az adatbázisból (Hard Delete); a jegy naplója is törlődik vele
+// 3. Végleges törlés az adatbázisból (Hard Delete); a jegy naplója is törlődik vele.
+// Csak a kukában lévő jegy törölhető véglegesen: a művelet visszafordíthatatlan,
+// ezért a státuszt a szerveren is ellenőrizzük, nem csak a felületen
 export async function hardDeleteTicket(formData: FormData) {
   await requireAdmin();
   const id = idSchema.parse(formData.get('id'));
 
-  await prisma.appointment.delete({
-    where: { id },
+  await prisma.appointment.deleteMany({
+    where: { id, status: 'DELETED' },
   });
 
   revalidatePath('/admin/dashboard');

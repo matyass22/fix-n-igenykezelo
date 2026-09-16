@@ -14,7 +14,7 @@ export async function submitAppointment(input: AppointmentInput): Promise<Submit
   if (!parsed.success) {
     return {
       ok: false,
-      message: 'Kérlek, javítsd a hibásan kitöltött mezőket.',
+      message: 'Kérjük, javítsa a hibásan kitöltött mezőket.',
       fieldErrors: z.flattenError(parsed.error).fieldErrors,
     };
   }
@@ -32,7 +32,7 @@ export async function submitAppointment(input: AppointmentInput): Promise<Submit
   if (catalog.length !== catalogIds.length) {
     return {
       ok: false,
-      message: 'A kosárban lévő egyik szolgáltatás már nem elérhető. Frissítsd az oldalt, és próbáld újra.',
+      message: 'A kiválasztott munkák egyike már nem elérhető. Kérjük, frissítse az oldalt, és próbálja újra.',
     };
   }
 

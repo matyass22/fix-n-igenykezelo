@@ -1,5 +1,7 @@
 import type { AppointmentStatus, ServiceCategory } from '@prisma/client';
 
+// Alapnevek. A megjelenített nevet az admin szerkeszti (src/lib/categories.ts); ez csak tartalék,
+// ha egy szakágnak még nincs sora az adatbázisban
 export const CATEGORY_NAMES: Record<ServiceCategory, string> = {
   VILLANYSZERELES: 'Villanyszerelés',
   GEPESZET_VIZ: 'Víz- és Gépészet',
@@ -26,7 +28,7 @@ export const UNITS = [
 export type Unit = (typeof UNITS)[number]['value'];
 
 // Ezeknél az egységeknél nincs értelme a darabszámnak, a kosárban csak ki/be kapcsolhatók
-export const TOGGLE_UNITS: readonly string[] = ['óra', 'alkalom', 'kiszállás'];
+export const TOGGLE_UNITS: readonly string[] = ['óra', 'alkalom'];
 
 export const STATUS_NAMES: Record<AppointmentStatus, string> = {
   PENDING: 'Új igény',

@@ -1,12 +1,21 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/dal';
+import { getCategoryNames } from '@/lib/categories';
 import { formatDateTime, isTicketEditable } from '@/lib/constants';
-import LogoutButton from '../../LogoutButton';
+import { buttonClasses } from '@/components/ui/button';
+import { Card } from '@/components/ui/Card';
+import { PageHeader } from '@/components/ui/PageHeader';
 import TicketEditForm from './TicketEditForm';
 import TicketHistory from './TicketHistory';
+import { dashboardHref } from '../../dashboard/tabs';
+
+export const metadata: Metadata = {
+  title: 'Jegy',
+};
 
 export default async function TicketEditPage({ params }: PageProps<'/admin/jegyek/[id]'>) {
   await requireAdmin();
@@ -27,50 +36,49 @@ export default async function TicketEditPage({ params }: PageProps<'/admin/jegye
   const editable = isTicketEditable(ticket.status);
 
   // Hozzáadni bármelyik nem archivált tételt lehet, az ügyfelek elől elrejtettet is
-  const services = editable
-    ? await prisma.serviceCatalog.findMany({
-        where: { isArchived: false },
-        orderBy: [{ category: 'asc' }, { name: 'asc' }],
-      })
-    : [];
+  const [services, categoryNames] = editable
+    ? await Promise.all([
+        prisma.serviceCatalog.findMany({
+          where: { isArchived: false },
+          orderBy: [{ category: 'asc' }, { name: 'asc' }],
+        }),
+        getCategoryNames(),
+      ])
+    : [[], null];
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-12">
-      <div className="max-w-6xl mx-auto">
+    <>
+      <PageHeader
+        title={editable ? 'Jegy szerkesztése' : 'Jegy előzményei'}
+        description={
+          <>
+            {ticket.guestName} · beküldve: {formatDateTime(ticket.createdAt)}
+            {ticket.editedAt && <> · utoljára módosítva: {formatDateTime(ticket.editedAt)}</>}
+          </>
+        }
+        actions={
+          <Link href={dashboardHref(ticket.status)} className={buttonClasses({ variant: 'secondary' })}>
+            <ArrowLeft size={18} aria-hidden="true" />
+            Vissza a pultra
+          </Link>
+        }
+      />
 
-        <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold text-slate-900">{editable ? 'Jegy szerkesztése' : 'Jegy előzményei'}</h1>
-            <p className="text-slate-500 mt-2">
-              {ticket.guestName} · beküldve: {formatDateTime(ticket.createdAt)}
-              {ticket.editedAt && <> · utoljára módosítva: {formatDateTime(ticket.editedAt)}</>}
-            </p>
+      {editable && categoryNames ? (
+        <TicketEditForm ticket={ticket} services={services} categoryNames={categoryNames} />
+      ) : (
+        <Card className="flex flex-col items-center p-10 text-center">
+          <div className="mb-4 rounded-full bg-slate-100 p-4 text-slate-600">
+            <Lock size={32} aria-hidden="true" />
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link href="/admin/dashboard" className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl font-bold transition-colors">
-              <ArrowLeft size={20} aria-hidden="true" />
-              Vissza a Diszpécser Pultra
-            </Link>
-            <LogoutButton />
-          </div>
-        </header>
+          <h2 className="font-sans text-xl font-bold">Ez a jegy nem szerkeszthető</h2>
+          <p className="mt-2 max-w-md text-slate-600">
+            Lezárt és törölt jegyet nem lehet módosítani. Ha mégis változtatni kell rajta, a diszpécser pulton előbb állítsd vissza folyamatban lévőre.
+          </p>
+        </Card>
+      )}
 
-        {editable ? (
-          <TicketEditForm ticket={ticket} services={services} />
-        ) : (
-          <div className="bg-white p-10 rounded-2xl border border-slate-200 text-center flex flex-col items-center">
-            <div className="bg-slate-100 text-slate-600 p-4 rounded-full mb-4">
-              <Lock size={32} aria-hidden="true" />
-            </div>
-            <h2 className="text-xl font-bold text-slate-900">Ez a jegy nem szerkeszthető</h2>
-            <p className="text-slate-600 mt-2 max-w-md">
-              Lezárt és törölt jegyet nem lehet módosítani. Ha mégis változtatni kell rajta, a diszpécser pulton előbb állítsd vissza folyamatban lévőre.
-            </p>
-          </div>
-        )}
-
-        <TicketHistory logs={logs} />
-      </div>
-    </div>
+      <TicketHistory logs={logs} />
+    </>
   );
 }
