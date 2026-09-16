@@ -46,6 +46,20 @@ type Company = {
     travelNote: string;
     surchargeNote: string;
   };
+  // Jogi tartalom az impresszumhoz és az adatkezelési tájékoztatóhoz.
+  // Üres mező esetén az oldalon fejlesztéskor helyőrző jelzi, élesben pedig kimarad a sor.
+  // Élesítés előtt mindet ki kell tölteni!
+  legal: {
+    // Mettől hatályos a tájékoztató (pl. '2026. szeptember 16.')
+    effectiveDate: string;
+    // Meddig őrizzük a jegyeket
+    retentionUnrealized: string;
+    retentionCompleted: string;
+    // A főoldalon ígért garancia pontos tartalma
+    warrantyDetails: string;
+  };
+  // Akik technikailag hozzáférhetnek az ügyféladathoz
+  processors: { name: string; role: string; location: string }[];
   stats: CompanyStat[];
   projects: CompanyProject[];
   certificates: CompanyCertificate[];
@@ -72,6 +86,17 @@ export const COMPANY: Company = {
     travelNote: 'Kecskeméten belül a kiszállás ingyenes, azon kívül 250 Ft/km.',
     surchargeNote: 'Vasárnapi munkavégzés esetén 5 000 Ft felár.',
   },
+  legal: {
+    effectiveDate: '',
+    retentionUnrealized: '',
+    retentionCompleted: '',
+    warrantyDetails: '',
+  },
+  processors: [
+    { name: 'Vercel Inc.', role: 'a weboldal tárhelye és futtatása', location: 'szerverek: Frankfurt (EU)' },
+    { name: 'Neon Inc.', role: 'az adatbázis szolgáltatója', location: 'szerverek: Frankfurt (EU)' },
+    { name: 'Google Ireland Ltd.', role: 'e-mail fiók az igények fogadásához', location: 'EU' },
+  ],
   stats: [],
   projects: [],
   certificates: [],

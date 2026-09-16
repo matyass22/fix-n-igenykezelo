@@ -60,7 +60,7 @@ export function SiteFooter() {
         <nav aria-labelledby="lablec-menu-cim">
           <h2 id="lablec-menu-cim" className="font-sans text-lg font-semibold text-white">Oldalak</h2>
           <ul className="mt-4 space-y-2">
-            {NAV_LINKS.filter((link) => link.href !== '#kapcsolat').map((link) => (
+            {[...NAV_LINKS.filter((link) => link.href !== '#kapcsolat'), { href: '/impresszum', label: 'Impresszum' }, { href: '/adatkezeles', label: 'Adatkezelési tájékoztató' }].map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="hover:text-white hover:underline">{link.label}</Link>
               </li>

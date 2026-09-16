@@ -10,6 +10,7 @@ import { submitAppointment } from './actions';
 import { ContactFields } from './ContactFields';
 import { ErrorSummary } from './ErrorSummary';
 import { buildPayload, validatePayload, type RequestForm, type SubmitError } from './requestForm';
+import { PrivacyNotice } from './PrivacyNotice';
 import { HoneypotField, useSubmitGuard } from './submitGuard';
 
 // Általános hibabejelentés: annak, aki nem tudja pontosan, milyen munka kell
@@ -71,7 +72,10 @@ export default function SimpleReportForm({
         <ContactFields variant="report" form={form} errors={shownErrors} onChange={onFieldChange} categoryNames={categoryNames} />
 
         <div className="flex flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-slate-600">Munkatársunk hamarosan felveszi Önnel a kapcsolatot.</p>
+          <div className="space-y-1">
+            <p className="text-sm text-slate-600">Munkatársunk hamarosan felveszi Önnel a kapcsolatot.</p>
+            <PrivacyNotice />
+          </div>
           <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined} className={buttonClasses({ size: 'lg' })}>
             {isSubmitting ? 'Küldés...' : 'Bejelentés elküldése'}
             <Send size={18} aria-hidden="true" />
