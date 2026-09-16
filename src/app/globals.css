@@ -84,3 +84,9 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Nyomtatott munkalap (admin): A4, a lapszéleket a nyomtatás adja, a lapok maguk nem margóznak */
+@page munkalap {
+  size: A4;
+  margin: 10mm 12mm;
+}

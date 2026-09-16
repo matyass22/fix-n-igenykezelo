@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { COMPANY } from '@/lib/company';
+import { WithdrawalExceptions, WithdrawalFormTemplate, WithdrawalNotice } from '@/components/legal/Withdrawal';
 import { LegalPage, LegalSection, Missing } from '../_components/LegalText';
 
 export const metadata: Metadata = {
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function VasarlasiFeltetelekPage() {
-  const { name, legalName, taxNumber, registrationNumber, contact, guarantee, pricing, terms, legal, processors } = COMPANY;
+  const { name, legalName, taxNumber, registrationNumber, contact, guarantee, pricing, terms, legal } = COMPANY;
 
   return (
     <LegalPage
@@ -23,25 +24,28 @@ export default function VasarlasiFeltetelekPage() {
           <Link href="/impresszum" className="font-semibold text-brand hover:underline">impresszumban</Link>.
         </p>
         <p>
-          A weboldalt a {processors[0]?.name} üzemelteti, az adatbázist a {processors[1]?.name} biztosítja.
+          A weboldalt a {legalName} üzemelteti. A tárhely- és adatbázis-szolgáltatókat az impresszum sorolja fel.
         </p>
       </LegalSection>
 
       <LegalSection title="Kire vonatkozik">
         <p>
           Ezek a feltételek a {legalName} által vállalt karbantartási, javítási és felújítási munkákra vonatkoznak, ha az igény
-          ezen a weboldalon indult.
+          ezen a weboldalon vagy telefonon indult.
         </p>
       </LegalSection>
 
       <LegalSection title="Hogyan jön létre a megállapodás">
         <p>
           A weboldalon beküldött igény <span className="font-medium text-ink">ajánlatkérés, nem megrendelés</span>. A beküldés
-          után munkatársunk felveszi Önnel a kapcsolatot, és egyeztetjük a munka tartalmát, időpontját és árát.
+          után telefonon felvesszük Önnel a kapcsolatot, és egyeztetjük a munkát. Szükség esetén helyszíni felmérést tartunk, és
+          ott adunk árat.
         </p>
         <p>
-          A megállapodás ekkor, a telefonos vagy helyszíni egyeztetéskor jön létre, magyar nyelven. A weboldalon beküldött igényt
-          nem iktatjuk írásba foglalt szerződésként, de a beküldött adatokat megőrizzük.
+          A szerződés a <span className="font-medium text-ink">munkalap aláírásával</span> jön létre, magyar nyelven. A munkalapon
+          szerepel az elvégzendő munka, a díja és a fizetés módja; az aláírt munkalap egy példányát, az elállási tájékoztatóval
+          és a nyilatkozatmintával együtt, átadjuk Önnek. A weboldalon beküldött igényt nem iktatjuk szerződésként, de a
+          beküldött adatokat megőrizzük.
         </p>
         <p>
           Az adatait a küldés előtt ellenőrizheti: az áttekintés lépésben a „Módosítás” gombbal visszaléphet, és javíthatja a
@@ -63,7 +67,7 @@ export default function VasarlasiFeltetelekPage() {
         </ul>
         <p>
           Az árkalkulátorban látott összeg becslés, nem végleges ár. Ha a helyszínen kiderül, hogy a tervezettnél több munka
-          szükséges, új becslést adunk. A többletmunkát csak az Ön jóváhagyása után kezdjük el.
+          szükséges, új becslést adunk. A többletmunkát csak azután kezdjük el, hogy Ön a munkalapon aláírásával jóváhagyta.
         </p>
       </LegalSection>
 
@@ -75,17 +79,18 @@ export default function VasarlasiFeltetelekPage() {
         {terms.cancellation ? <p>{terms.cancellation}</p> : <Missing label="lemondás és átütemezés feltételei" field="terms.cancellation" />}
       </LegalSection>
 
-      <LegalSection title="Elállási jog">
-        <p>
-          Ha Ön fogyasztó, és a megállapodás telefonon vagy más módon, a vállalkozó üzlethelyiségén kívül jött létre, a
-          szerződéstől <span className="font-medium text-ink">14 napon belül</span> indokolás nélkül elállhat.
-        </p>
-        <p>
-          Ha azt kéri, hogy a munkát a 14 napon belül kezdjük el, ezt kifejezetten kérnie kell. Ilyenkor a már elvégzett munka
-          arányos díja akkor is megilleti a vállalkozót, ha később eláll, és a teljesen elvégzett munka után az elállási jog
-          megszűnik.
-        </p>
+      <LegalSection title="Elállási és felmondási jog" id="elallasi-jog">
+        <WithdrawalNotice />
+        <p className="font-medium text-ink">Mikor nem illeti meg ez a jog:</p>
+        <WithdrawalExceptions />
         {terms.earlyStart ? <p>{terms.earlyStart}</p> : <Missing label="hogyan rögzítjük a 14 napon belüli kezdésre vonatkozó kérést" field="terms.earlyStart" />}
+      </LegalSection>
+
+      <LegalSection title="Elállási/felmondási nyilatkozatminta" id="elallasi-nyilatkozat">
+        <p>A mintát a munkalappal együtt papíron is átadjuk. Ha elveszett, innen kinyomtathatja.</p>
+        <div className="rounded-lg border border-slate-200 p-4 sm:p-5">
+          <WithdrawalFormTemplate />
+        </div>
       </LegalSection>
 
       <LegalSection title="Szavatosság és garancia">

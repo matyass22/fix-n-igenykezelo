@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ExternalLink, History, Mail, MapPin, Phone, StickyNote } from 'lucide-react';
+import { ExternalLink, History, Mail, MapPin, Phone, Printer, StickyNote } from 'lucide-react';
 import type { ServiceCategory } from '@prisma/client';
 import { formatDateTime, formatPrice } from '@/lib/constants';
 import { phoneHref } from '@/lib/company';
@@ -141,18 +141,26 @@ export function TicketCard({ ticket, categoryNames }: { ticket: DashboardTicket;
         )}
 
         <footer className="mt-4 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          {ticket._count.logs > 0 ? (
+          <div className="flex flex-wrap gap-x-5">
             <Link
-              href={`/admin/jegyek/${ticket.id}#elozmenyek`}
-              className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-brand hover:underline sm:min-h-0"
+              href={`/admin/jegyek/${ticket.id}/munkalap`}
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline sm:min-h-0"
             >
-              <History size={16} aria-hidden="true" />
-              Előzmények ({ticket._count.logs})
+              <Printer size={16} aria-hidden="true" />
+              Munkalap
               <span className="sr-only">: {ticket.guestName}</span>
             </Link>
-          ) : (
-            <span className="hidden sm:block" />
-          )}
+            {ticket._count.logs > 0 && (
+              <Link
+                href={`/admin/jegyek/${ticket.id}#elozmenyek`}
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline sm:min-h-0"
+              >
+                <History size={16} aria-hidden="true" />
+                Előzmények ({ticket._count.logs})
+                <span className="sr-only">: {ticket.guestName}</span>
+              </Link>
+            )}
+          </div>
           <TicketActions id={ticket.id} status={ticket.status} guestName={ticket.guestName} />
         </footer>
       </article>

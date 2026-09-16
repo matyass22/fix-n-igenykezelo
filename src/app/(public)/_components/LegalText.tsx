@@ -14,9 +14,10 @@ export function LegalPage({ title, lead, children }: { title: string; lead?: Rea
   );
 }
 
-export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
+// Az id-vel a szakaszra közvetlenül lehet linkelni (pl. /vasarlasi-feltetelek#elallasi-nyilatkozat)
+export function LegalSection({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section>
+    <section id={id} className={id ? 'scroll-mt-24' : undefined}>
       <h2 className="font-sans text-xl font-semibold">{title}</h2>
       <div className="mt-3 space-y-3 leading-relaxed text-slate-700">{children}</div>
     </section>

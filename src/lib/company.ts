@@ -42,6 +42,8 @@ type Company = {
     workAvailability: string;
     // Közösségi oldal, ahol panaszt is lehet jelezni
     facebook: string;
+    // A weboldal címe a nyomtatott munkalapra (pl. 'fixn-info.hu'). Üresen a munkalap nem ír címet
+    website: string;
   };
   // Az árakra vonatkozó tények. Egy helyen, mert több oldalon is megjelennek
   pricing: {
@@ -100,6 +102,7 @@ export const COMPANY: Company = {
     availability: 'Hétköznap 0–24, hétvégén 7:00–22:00',
     workAvailability: 'Megbeszélés szerint',
     facebook: '',
+    website: '',
   },
   pricing: {
     vatNote: 'A vállalkozó alanyi adómentes, az árak áfát nem tartalmaznak.',
@@ -116,9 +119,9 @@ export const COMPANY: Company = {
   terms: {
     payment: 'A munkadíjat a munka elvégzése után kell fizetni, készpénzzel vagy átutalással. Egymillió forint feletti munkadíjnál a végösszeg 25 százaléka előlegként fizetendő. A számlát papíron, a helyszínen adjuk át.',
     cancellation: 'A megbeszélt munkát díjmentesen lemondhatja. Ha a lemondás a kiszállás vagy a helyszíni felmérés után történik, azok költségét felszámítjuk.',
-    earlyStart: '',
+    earlyStart: 'A 14 napon belüli kezdést a munkalapon jelölheti be, és aláírásával erősíti meg. Sürgős hibaelhárítás kérését ugyanígy a munkalapon rögzítjük.',
     customerMaterial: 'Az Ön által hozott anyagot beépítjük, de arra garanciát nem vállalunk. A munkavégzésre adott garanciát ez nem érinti.',
-    acknowledgement: '',
+    acknowledgement: 'Beküldött igényére 24 órán belül visszajelzünk, a felmérésre és az árajánlatra 3 munkanapon belül reagálunk.',
   },
   complaints: {
     email: 'info@fixn.example',

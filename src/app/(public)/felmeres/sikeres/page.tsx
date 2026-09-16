@@ -25,7 +25,7 @@ export default function SuccessPage() {
         <h1 className="text-4xl font-bold">Köszönjük, megkaptuk az igényét!</h1>
 
         <p className="mt-4 leading-relaxed text-slate-700">
-          Munkatársunk hamarosan felveszi Önnel a kapcsolatot a megadott telefonszámon, és egyeztetjük a részleteket.
+          Hamarosan felvesszük Önnel a kapcsolatot a megadott telefonszámon, és egyeztetjük a részleteket.
           {phone && (
             <> Ha addig kérdése van, hívjon minket: <a href={phoneHref(phone)} className="font-semibold text-brand underline">{phone}</a>.</>
           )}
