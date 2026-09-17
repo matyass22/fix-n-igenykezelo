@@ -28,7 +28,7 @@ export default async function TicketWorkSheetPage({ params }: PageProps<'/admin/
     <WorkSheetScreen
       title="Munkalap"
       description={<>{ticket.guestName} · a jegy mentett adataival. Ha módosítottad a jegyet, előbb mentsd el.</>}
-      backLink={
+      actions={
         <Link href={`/admin/jegyek/${ticket.id}`} className={buttonClasses({ variant: 'secondary' })}>
           <ArrowLeft size={18} aria-hidden="true" />
           Vissza a jegyhez

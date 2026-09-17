@@ -85,8 +85,9 @@
   }
 }
 
-/* Nyomtatott munkalap (admin): A4, a lapszéleket a nyomtatás adja, a lapok maguk nem margóznak */
+/* Nyomtatott lapok (admin: munkalap, jótállási jegy): A4 margó nélkül. Így a böngésző nem ír a lap szélére
+   fejlécet és láblécet (oldal címe, link, dátum); a lapszélt a lap saját belső térköze adja (Sheet) */
 @page munkalap {
   size: A4;
-  margin: 10mm 12mm;
+  margin: 0;
 }
