@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Lock, Printer } from 'lucide-react';
+import { ArrowLeft, Lock, Printer, ShieldCheck } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/dal';
 import { getCategoryNames } from '@/lib/categories';
@@ -65,6 +65,10 @@ export default async function TicketEditPage({ params }: PageProps<'/admin/jegye
             <Link href={`/admin/jegyek/${ticket.id}/munkalap`} className={buttonClasses({ variant: 'secondary' })}>
               <Printer size={18} aria-hidden="true" />
               Munkalap
+            </Link>
+            <Link href={`/admin/jegyek/${ticket.id}/jotallas`} className={buttonClasses({ variant: 'secondary' })}>
+              <ShieldCheck size={18} aria-hidden="true" />
+              Jótállási jegy
             </Link>
           </>
         }

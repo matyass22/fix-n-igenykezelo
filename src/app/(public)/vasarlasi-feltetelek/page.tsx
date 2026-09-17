@@ -93,7 +93,7 @@ export default function VasarlasiFeltetelekPage() {
         </div>
       </LegalSection>
 
-      <LegalSection title="Szavatosság és garancia">
+      <LegalSection title="Szavatosság és jótállás">
         <p>
           Hibás teljesítés esetén Önt fogyasztóként <span className="font-medium text-ink">kellékszavatossági jog</span> illeti
           meg: kérheti a hiba kijavítását, és ha ez nem lehetséges vagy aránytalan, árleszállítást vagy a díj visszatérítését. Ezt
@@ -103,7 +103,7 @@ export default function VasarlasiFeltetelekPage() {
         {legal.warrantyDetails ? (
           <p>{legal.warrantyDetails}</p>
         ) : (
-          <Missing label="a vállalt garancia időtartama és tárgya (munkadíj, beépített anyag)" field="legal.warrantyDetails" />
+          <Missing label="a vállalt jótállás időtartama és tárgya (munkadíj, beépített anyag)" field="legal.warrantyDetails" />
         )}
       </LegalSection>
 

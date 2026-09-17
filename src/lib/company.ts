@@ -61,7 +61,9 @@ type Company = {
     // Meddig őrizzük a jegyeket
     retentionUnrealized: string;
     retentionCompleted: string;
-    // A főoldalon ígért garancia pontos tartalma
+    // A vállalt jótállás hónapokban (a munkalap, a jótállási jegy és a vásárlási feltételek is ezt írja)
+    warrantyMonths: number;
+    // A főoldalon ígért jótállás pontos tartalma
     warrantyDetails: string;
   };
   // Akik technikailag hozzáférhetnek az ügyféladathoz
@@ -86,11 +88,14 @@ type Company = {
   certificates: CompanyCertificate[];
 };
 
+// A 249/2004. Korm. rendelet szerint lakás-karbantartásra legalább 6 hónap jótállás kötelező
+const WARRANTY_MONTHS = 6;
+
 export const COMPANY: Company = {
   name: 'Fix-N Karbantartás',
   legalName: 'Minta Márk EV',
   tagline: 'Megoldás egy helyen',
-  guarantee: 'Munkáinkra garanciát vállalunk',
+  guarantee: `Munkáinkra ${WARRANTY_MONTHS} hónap jótállást vállalunk`,
   taxNumber: '12345678-1-03',
   registrationNumber: '12345678',
   contact: {
@@ -114,13 +119,14 @@ export const COMPANY: Company = {
     effectiveDate: '',
     retentionUnrealized: 'A beküldéstől számított 1 év.',
     retentionCompleted: 'A munka befejezésétől számított 5 év.',
-    warrantyDetails: '',
+    warrantyMonths: WARRANTY_MONTHS,
+    warrantyDetails: `A jótállás a munka átadásának napjától ${WARRANTY_MONTHS} hónapig tart, a munka díjától függetlenül. Kiterjed az elvégzett munkára és az általunk beszerzett, beépített anyagra. A munka átadásakor jótállási jegyet adunk. A jótállás nem érinti a jogszabályból eredő jogait.`,
   },
   terms: {
     payment: 'A munkadíjat a munka elvégzése után kell fizetni, készpénzzel vagy átutalással. Egymillió forint feletti munkadíjnál a végösszeg 25 százaléka előlegként fizetendő. A számlát papíron, a helyszínen adjuk át.',
     cancellation: 'A megbeszélt munkát díjmentesen lemondhatja. Ha a lemondás a kiszállás vagy a helyszíni felmérés után történik, azok költségét felszámítjuk.',
     earlyStart: 'A 14 napon belüli kezdést a munkalapon jelölheti be, és aláírásával erősíti meg. Sürgős hibaelhárítás kérését ugyanígy a munkalapon rögzítjük.',
-    customerMaterial: 'Az Ön által hozott anyagot beépítjük, de arra garanciát nem vállalunk. A munkavégzésre adott garanciát ez nem érinti.',
+    customerMaterial: 'Az Ön által hozott anyagot beépítjük, de az anyag hibájára jótállást nem vállalunk. A munkavégzésre adott jótállást ez nem érinti.',
     acknowledgement: 'Beküldött igényére 24 órán belül visszajelzünk, a felmérésre és az árajánlatra 3 munkanapon belül reagálunk.',
   },
   complaints: {

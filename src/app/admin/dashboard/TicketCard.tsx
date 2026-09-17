@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ExternalLink, History, Mail, MapPin, Phone, Printer, StickyNote } from 'lucide-react';
+import { ExternalLink, History, Mail, MapPin, Phone, Printer, ShieldCheck, StickyNote } from 'lucide-react';
 import type { ServiceCategory } from '@prisma/client';
 import { formatDateTime, formatPrice } from '@/lib/constants';
 import { phoneHref } from '@/lib/company';
@@ -148,6 +148,14 @@ export function TicketCard({ ticket, categoryNames }: { ticket: DashboardTicket;
             >
               <Printer size={16} aria-hidden="true" />
               Munkalap
+              <span className="sr-only">: {ticket.guestName}</span>
+            </Link>
+            <Link
+              href={`/admin/jegyek/${ticket.id}/jotallas`}
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline sm:min-h-0"
+            >
+              <ShieldCheck size={16} aria-hidden="true" />
+              Jótállási jegy
               <span className="sr-only">: {ticket.guestName}</span>
             </Link>
             {ticket._count.logs > 0 && (
