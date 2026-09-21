@@ -10,6 +10,7 @@ const LINKS = [
   { href: '/admin/szakagak', label: 'Szakágak', match: ['/admin/szakagak'] },
   // Az üres jótállási jegy a munkalap mellől érhető el
   { href: '/admin/munkalap', label: 'Munkalap', match: ['/admin/munkalap', '/admin/jotallas'] },
+  { href: '/admin/belepesek', label: 'Belépések', match: ['/admin/belepesek'] },
 ];
 
 export function AdminNav() {
@@ -17,7 +18,7 @@ export function AdminNav() {
 
   return (
     <nav aria-label="Admin menü" className="order-last w-full md:order-none md:w-auto">
-      <ul className="flex gap-1">
+      <ul className="flex flex-wrap gap-1">
         {LINKS.map((link) => {
           const active = link.match.some((prefix) => pathname.startsWith(prefix));
           return (
