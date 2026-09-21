@@ -2,7 +2,7 @@ import { COMPANY } from '@/lib/company';
 
 // Elállási tájékoztató és nyilatkozatminta a 45/2014. (II. 26.) Korm. rendelet 1. és 2. melléklete alapján,
 // szolgáltatásra szabva (a termékvisszaküldésről szóló részek nélkül).
-// Egy helyen van, mert a vásárlási feltételek oldal és a nyomtatott munkalap hátoldala is ezt mutatja.
+// Egy helyen van, mert a vásárlási feltételek oldal és a nyomtatott munkalap tájékoztató oldala is ezt mutatja.
 // Címsort nem tartalmaz: azt a hívó adja a saját tipográfiájával
 
 const { legalName, contact } = COMPANY;

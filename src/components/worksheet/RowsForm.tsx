@@ -1,7 +1,7 @@
 import Form from 'next/form';
 import { buttonClasses } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/Field';
-import { MAX_BLANK_ROWS } from './SheetParts';
+import { CONTINUATION_ROWS, MAX_BLANK_ROWS } from './SheetParts';
 
 // Az üres lap tételsorainak száma. GET űrlap: a beállítás az URL-be kerül (?sorok=N),
 // így egy linkkel megosztható és újratölthető
@@ -11,7 +11,7 @@ export function RowsForm({ action, rows, frontRows }: { action: string; rows: nu
       <Field
         name="sorok"
         label="Tételsorok száma"
-        hint={`Az előlapra ${frontRows} sor fér, a többi pótlapra kerül. Legfeljebb ${MAX_BLANK_ROWS} sor.`}
+        hint={`Az előlapra ${frontRows} sor fér, a többi pótlapokra kerül, laponként ${CONTINUATION_ROWS} sor. Legfeljebb ${MAX_BLANK_ROWS} sor.`}
       >
         {(a11y) => (
           <div className="flex gap-3">

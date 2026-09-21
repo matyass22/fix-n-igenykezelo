@@ -18,7 +18,7 @@ export function WorkSheetScreen({
   data: WorkSheetData | null;
   rows?: number;
 }) {
-  const hasContinuation = layoutWorkSheetRows(data?.items ?? [], rows).continuation.length > 0;
+  const continuationPages = layoutWorkSheetRows(data?.items ?? [], rows).pages.length;
 
   return (
     <PrintScreen
@@ -29,10 +29,15 @@ export function WorkSheetScreen({
       guidance={
         <>
           Kétoldalasan nyomtasd (hosszú él mentén), <span className="font-semibold text-ink">két példányban</span>: mindkettőt
-          aláírjátok, egyet az ügyfél kap. A hátoldalon van az elállási tájékoztató és a nyilatkozatminta, ezt is át kell adni.
-          {hasContinuation && (
-            <> A tételek nem férnek az előlapra, ezért <span className="font-semibold text-ink">pótlap</span> is készül: azt is
-            írjátok alá.</>
+          aláírjátok, egyet az ügyfél kap. A munkalap <span className="font-semibold text-ink">három oldal</span>, tehát
+          példányonként két lapra kerül: az 1. oldal a szerződés, a 2–3. oldal a tájékoztató (elállási jog, kellékszavatosság,
+          jótállás, panasz) és a nyilatkozatminta. A tájékoztatót is át kell adni az ügyfélnek.
+          {continuationPages > 0 && (
+            <> A tételek nem férnek az előlapra, ezért{' '}
+            <span className="font-semibold text-ink">
+              {continuationPages > 1 ? `${continuationPages} pótlap` : 'pótlap'}
+            </span>{' '}
+            is készül: {continuationPages > 1 ? 'azokat' : 'azt'} is írjátok alá.</>
           )}
         </>
       }

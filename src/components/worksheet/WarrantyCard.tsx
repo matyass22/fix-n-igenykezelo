@@ -1,4 +1,5 @@
 import { COMPANY } from '@/lib/company';
+import { GuaranteeCardNote, GuaranteeDetails, ImpliedWarrantyNotice } from '@/components/legal/Warranty';
 import {
   CheckBox,
   ComplaintNotice,
@@ -10,6 +11,7 @@ import {
   Sheet,
   SheetHeader,
   SheetHeading,
+  SheetTitle,
   SignatureLine,
   cell,
   layoutItemRows,
@@ -17,12 +19,13 @@ import {
   type SheetItem,
 } from './SheetParts';
 
-// Nyomtatható jótállási jegy (249/2004. Korm. rendelet): egy A4-es lap két oldala, a munka átadásakor adjuk az ügyfélnek.
-// Az előlap az átadott munka adatai (munka, felhasznált anyag, díj, teljesítés napja, aláírás, bélyegző),
-// a hátoldal a jótállásból eredő jogok, a hibabejelentés menete és a bejelentések nyilvántartása.
+// Nyomtatható jótállási jegy (249/2004. Korm. rendelet): három A4 oldal, a munka átadásakor adjuk az ügyfélnek.
+// Az 1. oldal az átadott munka adatai (munka, felhasznált anyag, díj, teljesítés napja, aláírás, bélyegző),
+// a 2-3. oldal a jótállásból eredő jogok, a hibabejelentés menete, a törvényes jogok, a panasz
+// és a bejelentések nyilvántartása.
 // Jegy nélkül (data: null) üres, kézzel kitölthető lapot ad. A tételek a jegy mentett adataiból jönnek,
 // a végösszeget kézzel írják be, mert a helyszínen többletmunka és kiszállási díj is felmerülhet.
-// Az előlapra WARRANTY_FRONT_ROWS tételsor fér; a többi pótlapra kerül (3. oldal), mint a munkalapon
+// Az 1. oldalra WARRANTY_FRONT_ROWS tételsor fér; a többi a tájékoztató után következő pótlapokra kerül, mint a munkalapon
 
 export type WarrantyCardData = {
   number: string;
@@ -30,10 +33,11 @@ export type WarrantyCardData = {
   items: SheetItem[];
 };
 
-// Ennyi tételsor fér az előlapra (az anyagtáblázat mellett)
-export const WARRANTY_FRONT_ROWS = 10;
+// Ennyi tételsor fér az előlapra (az anyagtáblázat és a lakcímsor mellett). Ugyanannyi, mint a munkalapon,
+// hogy a két nyomtatvány ugyanazokat a tételeket ugyanarra az oldalra tegye
+export const WARRANTY_FRONT_ROWS = 8;
 const MATERIAL_ROWS = 5;
-const CLAIM_ROWS = 7;
+const CLAIM_ROWS = 10;
 
 export function layoutWarrantyRows(items: SheetItem[], rows?: number) {
   return layoutItemRows(items, WARRANTY_FRONT_ROWS, rows);
@@ -47,8 +51,9 @@ function StampBox() {
   );
 }
 
-function FrontPage({ data, rows, hasContinuation }: { data: WarrantyCardData | null; rows: ItemRow[]; hasContinuation: boolean }) {
+function FrontPage({ data, rows, continuationPages }: { data: WarrantyCardData | null; rows: ItemRow[]; continuationPages: number }) {
   const { name, legalName, legal } = COMPANY;
+  const sheets = continuationPages > 1 ? 'pótlapokon' : 'pótlapon';
 
   return (
     <Sheet>
@@ -58,10 +63,13 @@ function FrontPage({ data, rows, hasContinuation }: { data: WarrantyCardData | n
 
       <section className="mt-3">
         <SheetHeading>Megrendelő</SheetHeading>
+        {/* A 249/2004. Korm. rendelet a fogyasztó nevét ÉS címét is kötelező tartalomként írja elő,
+            a lakcím pedig eltérhet a munkavégzés helyétől */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
           <LineField label="Név:" value={data?.customer.name} />
           <LineField label="Telefon:" value={data?.customer.phone} />
           <LineField label="A munka helye:" value={data?.customer.address} className="col-span-2" />
+          <LineField label="Lakcím (ha eltér a munka helyétől):" className="col-span-2" />
         </div>
       </section>
 
@@ -79,8 +87,8 @@ function FrontPage({ data, rows, hasContinuation }: { data: WarrantyCardData | n
             </tr>
             <tr className="font-bold">
               <td className={`${cell} text-right`} colSpan={3}>
-                {hasContinuation && <span className="font-normal italic">A tételek a pótlapon folytatódnak. </span>}
-                A munka díja összesen{hasContinuation && ' (a pótlappal együtt)'}
+                {continuationPages > 0 && <span className="font-normal italic">A tételek a {sheets} folytatódnak. </span>}
+                A munka díja összesen{continuationPages > 0 && ` (a ${continuationPages > 1 ? 'pótlapokkal' : 'pótlappal'} együtt)`}
               </td>
               <td className={cell} />
             </tr>
@@ -122,7 +130,7 @@ function FrontPage({ data, rows, hasContinuation }: { data: WarrantyCardData | n
         <p className="mt-1.5">
           A vállalkozó a fenti munkára a teljesítés napjától számított{' '}
           <span className="font-semibold">{legal.warrantyMonths} hónap jótállást</span> vállal. A jótállásból eredő jogokat a
-          hátoldal ismerteti.
+          mellékelt tájékoztató ismerteti.
         </p>
       </section>
 
@@ -139,28 +147,19 @@ function FrontPage({ data, rows, hasContinuation }: { data: WarrantyCardData | n
   );
 }
 
-function BackPage() {
-  const { contact, legalName, legal } = COMPANY;
+// A tájékoztató két oldalra kerül: a jótállás tartalma, a bejelentés menete, a törvényes jogok, a panasz
+// és a bejelentések nyilvántartása 9 pontos betűvel nem fér egy A4 oldalra
+function InfoPageOne() {
+  const { contact, legalName } = COMPANY;
 
   return (
     <Sheet>
-      <p className="font-heading text-[16pt] font-extrabold uppercase leading-none tracking-tight">Tájékoztató a jótállásról</p>
+      <SheetTitle>Tájékoztató a jótállásról (1/2)</SheetTitle>
 
       <section className="mt-3 space-y-1.5">
         <SheetHeading>A jótállás tartalma</SheetHeading>
-        <p>
-          A jótállás időtartama {legal.warrantyMonths} hónap, amely a munka átadásának (teljesítésének) napján kezdődik. A jótállás a
-          munka díjától függetlenül jár, és kiterjed az elvégzett munkára, valamint az általunk beszerzett és beépített anyagra.
-        </p>
-        <p>
-          Hiba esetén elsősorban a hiba kijavítását kérheti, amelyet megfelelő határidőn belül, az Ön érdekeit kímélve, a saját
-          költségünkre végzünk el. Ha a kijavítás nem lehetséges, vagy azt nem vállaljuk, illetve nem végezzük el határidőben, a díj
-          arányos leszállítását kérheti, vagy elállhat a szerződéstől. Jelentéktelen hiba miatt elállásnak nincs helye.
-        </p>
-        <p>
-          A jótállás alól csak akkor mentesülünk, ha bizonyítjuk, hogy a hiba oka a teljesítés után keletkezett, például
-          rendeltetésellenes használat, rongálás, más általi javítás vagy átalakítás miatt.
-        </p>
+        <GuaranteeDetails />
+        <GuaranteeCardNote />
       </section>
 
       <section className="mt-3 space-y-1.5">
@@ -168,22 +167,26 @@ function BackPage() {
         <p>
           A hibát a felfedezése után minél előbb jelezze telefonon ({contact.phone}), e-mailben ({contact.email}) vagy levélben
           ({legalName}, {contact.address}). A felfedezéstől számított két hónapon belül jelzett hiba időben jelzettnek számít; a
-          késedelmes bejelentésből eredő kárért Ön felel. A bejelentéshez mutassa be ezt a jótállási jegyet; ha nincs meg, a
-          szerződést a munkalappal vagy a számlával is igazolhatja.
+          késedelmes bejelentésből eredő kárért Ön felel. A bejelentéshez lehetőség szerint mutassa be ezt a jótállási jegyet.
         </p>
         <p>
           A bejelentésről jegyzőkönyvet veszünk fel, amelynek másolatát átadjuk. Ha a bejelentéskor nem tudjuk megmondani, hogy a
           jótállási igényt teljesítjük-e, az álláspontunkról öt munkanapon belül értesítjük.
         </p>
       </section>
+    </Sheet>
+  );
+}
+
+function InfoPageTwo() {
+  return (
+    <Sheet>
+      <SheetTitle>Tájékoztató a jótállásról (2/2)</SheetTitle>
 
       <section className="mt-3 space-y-1.5">
         <SheetHeading>Törvényes jogai</SheetHeading>
-        <p>
-          A jótállás nem érinti a jogszabályból eredő jogait. Hibás teljesítés esetén kellékszavatossági jog is megilleti: kérheti a
-          hiba kijavítását, és ha ez nem lehetséges vagy aránytalan, árleszállítást vagy a díj visszatérítését. Ezt a teljesítéstől
-          számított két éven belül érvényesítheti.
-        </p>
+        <p>A jótállás nem érinti a jogszabályból eredő jogait: a kellékszavatossági jog a jótállás mellett is megilleti.</p>
+        <ImpliedWarrantyNotice />
       </section>
 
       <section className="mt-3 space-y-1.5">
@@ -221,20 +224,23 @@ function BackPage() {
 // rows: az üres jegyen kért tételsorok száma. Jegyből nyomtatva a tételek száma is növelheti
 export function WarrantyCard({ data, rows }: { data: WarrantyCardData | null; rows?: number }) {
   const layout = layoutWarrantyRows(data?.items ?? [], rows);
-  const hasContinuation = layout.continuation.length > 0;
 
   return (
     <div className="space-y-8 print:space-y-0">
-      <FrontPage data={data} rows={layout.front} hasContinuation={hasContinuation} />
-      <BackPage />
-      {hasContinuation && (
+      <FrontPage data={data} rows={layout.front} continuationPages={layout.pages.length} />
+      <InfoPageOne />
+      <InfoPageTwo />
+      {layout.pages.map((pageRows, index) => (
         <ContinuationPage
+          key={index}
           subtitle="A jótállási jegy része, azzal együtt érvényes."
           heading="Elvégzett munka (folytatás)"
           number={data?.number}
-          rows={layout.continuation}
+          rows={pageRows}
+          page={index + 1}
+          total={layout.pages.length}
         />
-      )}
+      ))}
     </div>
   );
 }
