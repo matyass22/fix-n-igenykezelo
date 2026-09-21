@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { COMPANY } from '@/lib/company';
 import { WithdrawalExceptions, WithdrawalFormTemplate, WithdrawalNotice } from '@/components/legal/Withdrawal';
+import { GuaranteeCardNote, GuaranteeSummary, ImpliedWarrantyNotice } from '@/components/legal/Warranty';
 import { LegalPage, LegalSection, Missing } from '../_components/LegalText';
 
 export const metadata: Metadata = {
@@ -93,18 +94,14 @@ export default function VasarlasiFeltetelekPage() {
         </div>
       </LegalSection>
 
-      <LegalSection title="Szavatosság és jótállás">
-        <p>
-          Hibás teljesítés esetén Önt fogyasztóként <span className="font-medium text-ink">kellékszavatossági jog</span> illeti
-          meg: kérheti a hiba kijavítását, és ha ez nem lehetséges vagy aránytalan, árleszállítást vagy a díj visszatérítését. Ezt
-          az igényt a teljesítéstől számított két éven belül érvényesítheti.
-        </p>
+      <LegalSection title="Kellékszavatosság">
+        <ImpliedWarrantyNotice />
+      </LegalSection>
+
+      <LegalSection title="Jótállás">
         <p>{guarantee}.</p>
-        {legal.warrantyDetails ? (
-          <p>{legal.warrantyDetails}</p>
-        ) : (
-          <Missing label="a vállalt jótállás időtartama és tárgya (munkadíj, beépített anyag)" field="legal.warrantyDetails" />
-        )}
+        <GuaranteeSummary />
+        <GuaranteeCardNote />
       </LegalSection>
 
       <LegalSection title="Az Ön által biztosított anyag">

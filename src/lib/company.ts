@@ -61,10 +61,9 @@ type Company = {
     // Meddig őrizzük a jegyeket
     retentionUnrealized: string;
     retentionCompleted: string;
-    // A vállalt jótállás hónapokban (a munkalap, a jótállási jegy és a vásárlási feltételek is ezt írja)
+    // A vállalt jótállás hónapokban (a munkalap, a jótállási jegy és a vásárlási feltételek is ezt írja).
+    // A jótállás jogi tartalmát a src/components/legal/Warranty.tsx fogalmazza meg, egy helyen
     warrantyMonths: number;
-    // A főoldalon ígért jótállás pontos tartalma
-    warrantyDetails: string;
   };
   // Akik technikailag hozzáférhetnek az ügyféladathoz
   // A vásárlási feltételek oldal nyitott pontjai. Üresen fejlesztéskor jelölés, élesben kimarad a szakasz
@@ -110,7 +109,9 @@ export const COMPANY: Company = {
     website: '',
   },
   pricing: {
-    vatNote: 'A vállalkozó alanyi adómentes, az árak áfát nem tartalmaznak.',
+    // Alanyi adómentesnél nincs áthárított áfa, ezért a feltüntetett összeghez nem adódik hozzá semmi.
+    // A korábbi "az árak áfát nem tartalmaznak" megfogalmazás azt sugallta, hogy az áfa még rájön
+    vatNote: 'A vállalkozó alanyi adómentes (AAM), így az árakat áfa nem terheli: a feltüntetett összeghez áfa nem adódik hozzá.',
     materialNote: 'A becslés a munkadíjat tartalmazza, az anyagköltséget nem.',
     travelNote: 'Kecskeméten belül a kiszállás ingyenes, azon kívül 250 Ft/km.',
     surchargeNote: 'Vasárnapi munkavégzés esetén 5 000 Ft felár.',
@@ -120,18 +121,19 @@ export const COMPANY: Company = {
     retentionUnrealized: 'A beküldéstől számított 1 év.',
     retentionCompleted: 'A munka befejezésétől számított 5 év.',
     warrantyMonths: WARRANTY_MONTHS,
-    warrantyDetails: `A jótállás a munka átadásának napjától ${WARRANTY_MONTHS} hónapig tart, a munka díjától függetlenül. Kiterjed az elvégzett munkára és az általunk beszerzett, beépített anyagra. A munka átadásakor jótállási jegyet adunk. A jótállás nem érinti a jogszabályból eredő jogait.`,
   },
   terms: {
     payment: 'A munkadíjat a munka elvégzése után kell fizetni, készpénzzel vagy átutalással. Egymillió forint feletti munkadíjnál a végösszeg 25 százaléka előlegként fizetendő. A számlát papíron, a helyszínen adjuk át.',
     cancellation: 'A megbeszélt munkát díjmentesen lemondhatja. Ha a lemondás a kiszállás vagy a helyszíni felmérés után történik, azok költségét felszámítjuk.',
-    earlyStart: 'A 14 napon belüli kezdést a munkalapon jelölheti be, és aláírásával erősíti meg. Sürgős hibaelhárítás kérését ugyanígy a munkalapon rögzítjük.',
+    earlyStart: 'A 14 napon belüli kezdést a munkalapon jelölheti be, és aláírásával erősíti meg. Ugyanígy a munkalapon rögzítjük, ha kifejezetten sürgős javítás vagy karbantartás céljából kért minket a helyszínre. Az ezen felül, a helyszínen megrendelt többletmunkára az elállási és felmondási jog fennmarad.',
     customerMaterial: 'Az Ön által hozott anyagot beépítjük, de az anyag hibájára jótállást nem vállalunk. A munkavégzésre adott jótállást ez nem érinti.',
     acknowledgement: 'Beküldött igényére 24 órán belül visszajelzünk, a felmérésre és az árajánlatra 3 munkanapon belül reagálunk.',
   },
   complaints: {
     email: 'info@fixn.example',
-    responseTime: 'Írásbeli panaszra 14 napon belül válaszolunk.',
+    // A fogyasztóvédelmi törvény (1997. évi CLV. tv.) 17/A. §-a szerint az írásbeli panaszra
+    // harminc napon belül kell érdemben válaszolni
+    responseTime: 'Írásbeli panaszra a beérkezéstől számított 30 napon belül írásban, érdemben válaszolunk.',
     // 2024. január 1-től a Csongrád-Csanád vármegyei testület illetékes Csongrád-Csanád, Bács-Kiskun és Békés vármegyére is
     arbitrationBoard: {
       name: 'Csongrád-Csanád Vármegyei Békéltető Testület',

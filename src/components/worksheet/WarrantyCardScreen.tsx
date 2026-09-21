@@ -18,7 +18,7 @@ export function WarrantyCardScreen({
   data: WarrantyCardData | null;
   rows?: number;
 }) {
-  const hasContinuation = layoutWarrantyRows(data?.items ?? [], rows).continuation.length > 0;
+  const continuationPages = layoutWarrantyRows(data?.items ?? [], rows).pages.length;
 
   return (
     <PrintScreen
@@ -28,12 +28,17 @@ export function WarrantyCardScreen({
       controls={controls}
       guidance={
         <>
-          Kétoldalasan nyomtasd (hosszú él mentén), <span className="font-semibold text-ink">két példányban</span>. A munka átadásakor
-          töltsétek ki a felhasznált anyagokat, a díjat és a teljesítés napját, írjátok alá, üssetek rá bélyegzőt, és egy példányt
-          adjatok át az ügyfélnek. A másik marad nálatok.
-          {hasContinuation && (
-            <> A tételek nem férnek az előlapra, ezért <span className="font-semibold text-ink">pótlap</span> is készül: azt is
-            írjátok alá.</>
+          Kétoldalasan nyomtasd (hosszú él mentén), <span className="font-semibold text-ink">két példányban</span>. A jegy{' '}
+          <span className="font-semibold text-ink">három oldal</span>, tehát példányonként két lapra kerül: az 1. oldal a jegy, a
+          2–3. oldal a jótállási tájékoztató és a bejelentések nyilvántartása. A munka átadásakor töltsétek ki a felhasznált
+          anyagokat, a díjat és a teljesítés napját, írjátok alá, üssetek rá bélyegzőt, és egy példányt adjatok át az ügyfélnek.
+          A másik marad nálatok.
+          {continuationPages > 0 && (
+            <> A tételek nem férnek az előlapra, ezért{' '}
+            <span className="font-semibold text-ink">
+              {continuationPages > 1 ? `${continuationPages} pótlap` : 'pótlap'}
+            </span>{' '}
+            is készül: {continuationPages > 1 ? 'azokat' : 'azt'} is írjátok alá.</>
           )}
         </>
       }

@@ -19,6 +19,11 @@ export function Sheet({ children }: { children: ReactNode }) {
   );
 }
 
+// A tájékoztató oldalak címe. Az előlapoknak nem ez, hanem a SheetHeader jár
+export function SheetTitle({ children }: { children: ReactNode }) {
+  return <p className="font-heading text-[16pt] font-extrabold uppercase leading-none tracking-tight">{children}</p>;
+}
+
 export function SheetHeading({ children }: { children: ReactNode }) {
   return <h2 className="mb-1.5 border-b border-slate-400 pb-0.5 font-sans text-[10pt] font-bold uppercase tracking-wide text-slate-900">{children}</h2>;
 }
@@ -55,16 +60,27 @@ export function Signatures() {
 }
 
 // Az üres lapon beállítható tételsorok felső határa
-export const MAX_BLANK_ROWS = 40;
+export const MAX_BLANK_ROWS = 200;
 // A jegy tételei után legalább ennyi üres sor marad a helyszíni kiegészítésnek
 const MIN_EMPTY_ROWS = 2;
+// Ennyi tételsor fér egy pótlapra a fejléc, a táblázat feje és az aláírások mellett
+// (A4 297mm − 2×12mm térköz ≈ 273mm, ebből a fejléc, a rovatcím és az aláírások ≈ 56mm, egy sor 6.5mm)
+export const CONTINUATION_ROWS = 30;
 
-// A tételsorok elosztása: előbb az előlapra (frontRows sor fér rá), a maradék a pótlapra.
+// A tételsorok elosztása: előbb az előlapra (frontRows sor fér rá), a maradék annyi pótlapra,
+// amennyi kell — pótlaponként CONTINUATION_ROWS sor, így a sorok száma tetszőlegesen nőhet.
 // rows: az üres lapon kért sorok száma; jegyből nyomtatva a tételek száma is növelheti
 export function layoutItemRows(items: SheetItem[], frontRows: number, rows = frontRows) {
   const total = Math.max(rows, items.length + MIN_EMPTY_ROWS);
   const all: ItemRow[] = Array.from({ length: total }, (_, index) => items[index] ?? null);
-  return { front: all.slice(0, frontRows), continuation: all.slice(frontRows) };
+
+  const rest = all.slice(frontRows);
+  const pages: ItemRow[][] = [];
+  for (let start = 0; start < rest.length; start += CONTINUATION_ROWS) {
+    pages.push(rest.slice(start, start + CONTINUATION_ROWS));
+  }
+
+  return { front: all.slice(0, frontRows), pages };
 }
 
 // Az URL ?sorok=N értéke. Hibás vagy hiányzó értéknél az alapértelmezett, tartományon kívülinél a legközelebbi határ
@@ -146,7 +162,7 @@ export function CompanyLines() {
   );
 }
 
-// Panaszkezelés és békéltető testület: a munkalap és a jótállási jegy hátoldalán is ez áll
+// Panaszkezelés és békéltető testület: a munkalap és a jótállási jegy tájékoztató oldalán is ez áll
 export function ComplaintNotice() {
   const { legalName, contact, complaints } = COMPANY;
   const board = complaints.arbitrationBoard;
@@ -167,18 +183,34 @@ export function ComplaintNotice() {
   );
 }
 
-// Pótlap az előlapra nem férő tételsoroknak. Nagyon sok sornál a táblázat a következő oldalon folytatódik
-export function ContinuationPage({ subtitle, heading, number, rows }: { subtitle: string; heading: string; number?: string; rows: ItemRow[] }) {
+// Pótlap az előlapra nem férő tételsoroknak. Több pótlapnál a fejléc mutatja, hányadikról van szó,
+// így az aláírt példányban is követhető a sorrend
+export function ContinuationPage({
+  subtitle,
+  heading,
+  number,
+  rows,
+  page,
+  total,
+}: {
+  subtitle: string;
+  heading: string;
+  number?: string;
+  rows: ItemRow[];
+  page: number;
+  total: number;
+}) {
   return (
     <Sheet>
-      <SheetHeader title="Pótlap" subtitle={subtitle} number={number} />
+      <SheetHeader title={total > 1 ? `Pótlap ${page}/${total}` : 'Pótlap'} subtitle={subtitle} number={number} />
 
       <section className="mt-3">
         <SheetHeading>{heading}</SheetHeading>
         <table className="w-full border-collapse">
           <ItemTableHead />
           <tbody>
-            <ItemRows rows={rows} keyPrefix="potlap" />
+            {/* A kulcs a pótlap sorszámát is tartalmazza, különben az üres sorok kulcsa lapok között ütközne */}
+            <ItemRows rows={rows} keyPrefix={`potlap-${page}`} />
           </tbody>
         </table>
       </section>
