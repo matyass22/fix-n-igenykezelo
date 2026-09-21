@@ -45,7 +45,17 @@ A Neon projektben két adatbázis-ág van. Az éles ügyféladatok soha nem keve
 | Vercel Preview | `feature/*`, `dev` | `dev` |
 | Vercel Production | `main` | `production` (éles) |
 
-A `dev` ág az éles adatok egy másolataként jött létre. Ha friss adatokra van szükség, a Neon konzolon újra létrehozható a `production` ágból.
+A `dev` ág a `production` ágból jött létre, amikor az még csak tesztadatot tartalmazott.
+
+> **Élesítés után a `dev` ágat ne hozd létre újra a `production`-ből, és a Neon konzolon ne használd a „Reset from parent” gombot.**
+> Az éles ügyféladat így átkerülne a fejlesztői adatbázisba, amit a helyi `.env` és minden Vercel Preview elér. Fejlesztéshez tesztadatot használj.
+> Ha mégis átkerült éles adat, a `dev` ágon üríthető a három érintett tábla:
+>
+> ```sql
+> TRUNCATE "AppointmentItem", "TicketEditLog", "Appointment" RESTART IDENTITY CASCADE;
+> ```
+>
+> Az árlistát, a szakágakat és az admin fiókokat ez nem érinti.
 
 ## Adatbázis séma módosítása
 

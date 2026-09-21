@@ -150,3 +150,22 @@ model ServiceCategoryContent {
   showOnHome  Boolean         @default(true)
   updatedAt   DateTime        @updatedAt
 }
+
+// -------------------------------------------------------------
+// 6. BELÉPÉSI KÍSÉRLETEK (korlátozás és napló)
+// -------------------------------------------------------------
+// Egy sor minden belépési kísérlet, sikeres és sikertelen egyaránt. Két dolgot szolgál:
+// a sorozatos próbálkozás korlátozását és a belépések naplóját.
+// Felhasználóhoz szándékosan nem kapcsoljuk: nem létező e-mail címmel is próbálkoznak,
+// és a napló a fiók törlése után is maradjon meg
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String              // A megadott e-mail cím, kisbetűsítve (nem feltétlenül létező fiók)
+  ip        String?             // Az x-forwarded-for első eleme; helyi fejlesztésnél hiányozhat
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([ip, createdAt])
+  @@index([createdAt])
+}
