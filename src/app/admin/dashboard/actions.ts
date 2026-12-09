@@ -21,7 +21,6 @@ async function changeStatus(admin: { id: string; email: string }, id: string, st
   revalidatePath(`/admin/jegyek/${id}`);
 }
 
-// 1. Státusz frissítése
 export async function updateTicketStatus(formData: FormData) {
   const admin = await requireAdmin();
   const { id, status } = statusSchema.parse({
@@ -32,7 +31,7 @@ export async function updateTicketStatus(formData: FormData) {
   await changeStatus(admin, id, status);
 }
 
-// 2. Kuka - Csak átállítja a státuszt 'DELETED'-re (Soft Delete)
+// Kukába helyezés: csak státuszváltás, a jegy visszaállítható
 export async function deleteTicket(formData: FormData) {
   const admin = await requireAdmin();
   const id = idSchema.parse(formData.get('id'));
@@ -40,7 +39,7 @@ export async function deleteTicket(formData: FormData) {
   await changeStatus(admin, id, 'DELETED');
 }
 
-// 3. Végleges törlés az adatbázisból (Hard Delete); a jegy naplója is törlődik vele.
+// Végleges törlés az adatbázisból; a jegy naplója is törlődik vele.
 // Csak a kukában lévő jegy törölhető véglegesen: a művelet visszafordíthatatlan,
 // ezért a státuszt a szerveren is ellenőrizzük, nem csak a felületen
 export async function hardDeleteTicket(formData: FormData) {

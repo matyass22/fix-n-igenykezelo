@@ -20,31 +20,23 @@
      Egy árnyék, a sötétkékből tónusozva */
   --shadow-card: 0 1px 2px rgb(15 36 71 / 0.06), 0 4px 12px rgb(15 36 71 / 0.06);
 
-  /* Kevés, rövid animáció: panelek megjelenése és lépésváltás */
+  /* Panelek megjelenése */
   --animate-fade-in: fade-in 200ms ease-out both;
-  --animate-rise-in: rise-in 250ms ease-out both;
 
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
   }
-
-  @keyframes rise-in {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: none; }
-  }
 }
 
 @layer base {
-  h1, h2 {
-    font-family: var(--font-heading);
+  h1, h2, h3, h4 {
     color: var(--color-ink);
     text-wrap: balance;
   }
 
-  h3, h4 {
-    color: var(--color-ink);
-    text-wrap: balance;
+  h1, h2 {
+    font-family: var(--font-heading);
   }
 
   ::selection {
@@ -67,8 +59,7 @@
   }
 
   /* A Tailwind 4 alapból nem ad kéz kurzort a gombokra */
-  button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]) {
+  button:not(:disabled) {
     cursor: pointer;
   }
 }

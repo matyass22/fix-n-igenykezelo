@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import type { ServiceCategory } from '@prisma/client';
 import { UNITS } from '@/lib/constants';
 import { Field, Input, Select, Textarea, fieldId } from '@/components/ui/Field';
+import type { FieldErrors } from '@/lib/validation';
 import type { ServiceFormState, ServiceValues } from './actions';
 
 // A mezők sorrendje az űrlapon; hibánál az első hibás mező kap fókuszt
@@ -22,7 +23,7 @@ type Props = {
   prefix: string;
   categoryNames: Record<ServiceCategory, string>;
   defaults: ServiceValues;
-  errors: Record<string, string[] | undefined>;
+  errors: FieldErrors;
 };
 
 // Az új tétel és a szerkesztés közös mezői

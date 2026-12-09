@@ -7,13 +7,9 @@ import { requireAdmin } from '@/lib/dal';
 import { isTicketEditable } from '@/lib/constants';
 import { diffTicket, ticketLogEntry } from '@/lib/ticketLog';
 import { getCategoryNames } from '@/lib/categories';
-import { ticketUpdateSchema, type TicketUpdateInput } from '@/lib/validation';
+import { ticketUpdateSchema, type ActionResult, type TicketUpdateInput } from '@/lib/validation';
 
-export type TicketUpdateResult =
-  | { ok: true }
-  | { ok: false; message: string; fieldErrors?: Record<string, string[] | undefined> };
-
-export async function updateTicket(input: TicketUpdateInput): Promise<TicketUpdateResult> {
+export async function updateTicket(input: TicketUpdateInput): Promise<ActionResult> {
   const admin = await requireAdmin();
 
   const parsed = ticketUpdateSchema.safeParse(input);

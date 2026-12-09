@@ -1,12 +1,12 @@
 import type { RefObject } from 'react';
 import { ChevronLeft, Send } from 'lucide-react';
-import { formatPrice } from '@/lib/constants';
+import type { ActionError } from '@/lib/validation';
 import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/Card';
+import { CartLines, CartTotal } from './CartSummary';
 import { ErrorSummary } from './ErrorSummary';
-import type { Step } from './StepIndicator';
-import type { CartLine, RequestForm, SubmitError } from './requestForm';
-import { PriceNotes } from './PriceNotes';
+import { STEP_HEADING_CLASS, type Step } from './StepIndicator';
+import type { CartLine, RequestForm } from './requestForm';
 import { PrivacyNotice } from './PrivacyNotice';
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
   lines: CartLine[];
   total: number;
   form: RequestForm;
-  submitError: SubmitError | null;
+  submitError: ActionError | null;
   attempt: number;
   isSubmitting: boolean;
   onEdit: (step: Step) => void;
@@ -35,7 +35,7 @@ export function SummaryStep({ headingRef, lines, total, form, submitError, attem
   return (
     <section aria-labelledby="lepes-cim" className="max-w-4xl">
       <Card className="p-6 md:p-8">
-        <h2 id="lepes-cim" ref={headingRef} tabIndex={-1} className="scroll-mt-24 font-sans text-2xl font-semibold focus:outline-none">
+        <h2 id="lepes-cim" ref={headingRef} tabIndex={-1} className={STEP_HEADING_CLASS}>
           Áttekintés
         </h2>
         <p className="mt-1 text-slate-600">Ellenőrizze az adatokat, majd küldje el az igényét. Munkatársunk hamarosan keresi.</p>
@@ -54,24 +54,8 @@ export function SummaryStep({ headingRef, lines, total, form, submitError, attem
                 Módosítás<span className="sr-only">: kiválasztott munkák</span>
               </button>
             </div>
-            <ul className="mt-3 divide-y divide-slate-100">
-              {lines.map(({ service, quantity }) => (
-                <li key={service.id} className="flex justify-between gap-3 py-2.5 text-sm">
-                  <span className="text-slate-700">
-                    <span className="font-semibold tabular-nums text-ink">{quantity} ×</span> {service.name}
-                  </span>
-                  <span className="shrink-0 font-semibold tabular-nums text-ink">{formatPrice(service.price * quantity)}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-3 border-t border-slate-200 pt-3">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="font-semibold text-ink">Becsült végösszeg</span>
-                <span className="font-heading text-3xl font-bold tabular-nums text-ink">{formatPrice(total)}</span>
-              </div>
-              <p className="mt-1 text-sm text-slate-600">A végleges árat egyeztetés után rögzítjük.</p>
-              <PriceNotes className="mt-3" />
-            </div>
+            <CartLines lines={lines} className="mt-3" />
+            <CartTotal total={total} className="mt-3 pt-3" />
           </div>
 
           <div>

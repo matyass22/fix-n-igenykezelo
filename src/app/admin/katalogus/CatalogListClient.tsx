@@ -1,21 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Eye, EyeOff, ListChecks, LoaderCircle, Pencil, Trash2 } from 'lucide-react';
+import { Check, Eye, EyeOff, ListChecks, Pencil, Trash2 } from 'lucide-react';
 import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
 import { formatPrice } from '@/lib/constants';
 import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/Card';
-import { SubmitButton } from '@/components/ui/SubmitButton';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { PendingLabel, SubmitButton } from '@/components/ui/SubmitButton';
 import { deleteService, toggleService } from './actions';
 import { ServiceEditForm } from './ServiceEditForm';
 
-const pendingLabel = (
-  <>
-    <LoaderCircle size={16} className="motion-safe:animate-spin" aria-hidden="true" />
-    Mentés...
-  </>
-);
+const pendingLabel = <PendingLabel>Mentés...</PendingLabel>;
 
 const editButtonId = (id: string) => `szerkeszt-${id}`;
 
@@ -59,13 +55,11 @@ export default function CatalogListClient({
 
   if (services.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-        <span className="mb-3 flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
-          <ListChecks size={24} aria-hidden="true" />
-        </span>
-        <p className="text-lg font-semibold text-ink">Az árlista üres</p>
-        <p className="mt-1 max-w-md text-slate-600">Az első tételt az „Új tétel” űrlappal veheted fel. Az ügyfelek ezekből válogatnak az árkalkulátorban.</p>
-      </div>
+      <EmptyState
+        icon={ListChecks}
+        title="Az árlista üres"
+        text="Az első tételt az „Új tétel” űrlappal veheted fel. Az ügyfelek ezekből válogatnak az árkalkulátorban."
+      />
     );
   }
 

@@ -25,7 +25,7 @@ export async function getClientIp() {
   return first ? first.slice(0, MAX_IP_LENGTH) : null;
 }
 
-export type LoginBlock = { retryMinutes: number };
+type LoginBlock = { retryMinutes: number };
 
 // Az utolsó sikeres belépés óta eltelt sikertelen próbálkozások. A sikeres belépés nullázza a számlálót,
 // de a naplót nem töröljük: a számlálás kezdőpontját toljuk előre

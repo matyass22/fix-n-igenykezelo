@@ -3,14 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { appointmentSchema, type AppointmentInput } from '@/lib/validation';
+import { appointmentSchema, type ActionResult, type AppointmentInput } from '@/lib/validation';
 import { looksAutomated, DUPLICATE_WINDOW_MS, MAX_PER_PHONE_PER_DAY, type SubmitGuard } from '@/lib/spam';
 
-export type SubmitResult =
-  | { ok: true }
-  | { ok: false; message: string; fieldErrors?: Record<string, string[] | undefined> };
-
-export async function submitAppointment(input: AppointmentInput, guard?: SubmitGuard): Promise<SubmitResult> {
+export async function submitAppointment(input: AppointmentInput, guard?: SubmitGuard): Promise<ActionResult> {
   // Automata beküldés: nem mentünk, de sikert jelzünk vissza, hogy a bot ne tudja belőni a szűrőt
   if (looksAutomated(guard)) {
     console.warn('Automata beküldés blokkolva a felmérés űrlapon.');

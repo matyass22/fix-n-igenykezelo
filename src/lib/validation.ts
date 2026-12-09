@@ -4,9 +4,24 @@ import { UNITS, type Unit } from '@/lib/constants';
 
 // Az ügyfélnek is megjelenő hibaüzenetek magázók; a csak admin felületen látható üzenetek tegezők maradhatnak
 
+export type FieldErrors = Record<string, string[] | undefined>;
+
+// Server Action eredménye (igénybeküldés, jegyszerkesztés)
+export type ActionError = { ok: false; message: string; fieldErrors?: FieldErrors };
+export type ActionResult = { ok: true } | ActionError;
+
+// A useActionState-es admin űrlapok állapota. Hibánál a beküldött értékekkel töltjük vissza az űrlapot,
+// mert a React az action után a mezőket az alapértékükre állítja
+export type FormState<Values> =
+  | { status: 'idle' }
+  | { status: 'success'; message: string }
+  | { status: 'error'; message: string; fieldErrors?: FieldErrors; values: Values };
+
+// FormData mező szövegként (hiányzó mezőnél üres szöveg)
+export const formText = (value: FormDataEntryValue | null) => (typeof value === 'string' ? value : '');
+
 // Az üzenet nem ismétli a mező nevét: a mező alatt a címke már ott van, a hibaösszesítő pedig maga írja elé
-// (a label paraméter csak a hívás olvashatóságát segíti)
-const text = (_label: string, min: number, max: number) =>
+const text = (min: number, max: number) =>
   z
     .string()
     .trim()
@@ -29,16 +44,14 @@ const optionalEmailSchema = z
   .refine((value) => value === '' || z.email().safeParse(value).success, 'Érvénytelen e-mail cím.')
   .transform((value) => value || null);
 
-// -------------------------------------------------------------
 // Ügyféloldali igénybejelentés
-// -------------------------------------------------------------
 export const appointmentSchema = z
   .object({
     mode: z.enum(['WIZARD', 'SIMPLE']),
-    guestName: text('Név', 2, 100),
+    guestName: text(2, 100),
     guestPhone: guestPhoneSchema,
     guestEmail: optionalEmailSchema,
-    address: text('Cím', 5, 200),
+    address: text(5, 200),
     description: z.string().trim().max(2000, 'A leírás legfeljebb 2000 karakter lehet.'),
     category: z.enum(ServiceCategory).nullable(),
     // Ár nincs benne: azt mindig a szerver olvassa ki a katalógusból
@@ -73,9 +86,7 @@ export const appointmentSchema = z
 
 export type AppointmentInput = z.input<typeof appointmentSchema>;
 
-// -------------------------------------------------------------
 // Admin: jegyek és árlista
-// -------------------------------------------------------------
 export const statusSchema = z.object({
   id: idSchema,
   status: z.enum(AppointmentStatus),
@@ -85,10 +96,10 @@ export const statusSchema = z.object({
 export const ticketUpdateSchema = z
   .object({
     id: idSchema,
-    guestName: text('Név', 2, 100),
+    guestName: text(2, 100),
     guestPhone: guestPhoneSchema,
     guestEmail: optionalEmailSchema,
-    address: text('Cím', 5, 200),
+    address: text(5, 200),
     category: z.enum(ServiceCategory).nullable(),
     adminNote: z
       .string()
@@ -126,7 +137,7 @@ const UNIT_VALUES = UNITS.map((unit) => unit.value) as [Unit, ...Unit[]];
 // Árlista tétel az admin űrlapról (minden érték szövegként érkezik)
 export const serviceSchema = z.object({
   category: z.enum(ServiceCategory, { error: 'Válassz szakágat.' }),
-  name: text('Megnevezés', 2, 150),
+  name: text(2, 150),
   description: z
     .string()
     .trim()
@@ -151,7 +162,7 @@ export const serviceSchema = z.object({
 // Szakág tartalma (főoldal). A munkalista szövegmezőből jön, soronként egy munka; az üres sorokat eldobjuk
 export const categoryContentSchema = z.object({
   category: z.enum(ServiceCategory),
-  name: text('Név', 2, 100),
+  name: text(2, 100),
   description: z
     .string()
     .trim()
@@ -174,9 +185,7 @@ export const categoryContentSchema = z.object({
   showOnHome: z.boolean(),
 });
 
-// -------------------------------------------------------------
 // Bejelentkezés
-// -------------------------------------------------------------
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().min(1).max(254),
   password: z.string().min(1).max(200),

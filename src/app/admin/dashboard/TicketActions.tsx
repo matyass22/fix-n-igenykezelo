@@ -1,21 +1,16 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { CheckCircle, LoaderCircle, Pencil, PlayCircle, RotateCcw, Trash2 } from 'lucide-react';
+import { CheckCircle, Pencil, PlayCircle, RotateCcw, Trash2 } from 'lucide-react';
 import type { AppointmentStatus } from '@prisma/client';
 import { isTicketEditable } from '@/lib/constants';
 import { buttonClasses, type ButtonVariant } from '@/components/ui/button';
-import { SubmitButton } from '@/components/ui/SubmitButton';
+import { PendingLabel, SubmitButton } from '@/components/ui/SubmitButton';
 import { deleteTicket, updateTicketStatus } from './actions';
 import { HardDeleteForm } from './HardDeleteForm';
 
 type Props = { id: string; status: AppointmentStatus; guestName: string };
 
-const pendingLabel = (
-  <>
-    <LoaderCircle size={16} className="motion-safe:animate-spin" aria-hidden="true" />
-    Mentés...
-  </>
-);
+const pendingLabel = <PendingLabel>Mentés...</PendingLabel>;
 
 // Egy státuszváltó gomb a saját kis űrlapjával. Küldés közben a gomb letiltja magát (lassú kapcsolatnál sincs dupla kattintás)
 function StatusForm({ id, status, variant, guestName, children }: Props & { variant: ButtonVariant; children: ReactNode }) {

@@ -2,6 +2,7 @@
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
+import { LoaderCircle } from 'lucide-react';
 import { buttonClasses, type ButtonSize, type ButtonVariant } from './button';
 
 type SubmitButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
@@ -25,5 +26,15 @@ export function SubmitButton({ variant, size, pendingLabel, className, disabled,
     >
       {pending && pendingLabel ? pendingLabel : children}
     </button>
+  );
+}
+
+// Pörgő ikonos felirat a kis gombok pendingLabel-jéhez
+export function PendingLabel({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <LoaderCircle size={16} className="motion-safe:animate-spin" aria-hidden="true" />
+      {children}
+    </>
   );
 }

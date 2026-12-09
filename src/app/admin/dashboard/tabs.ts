@@ -1,6 +1,6 @@
 import type { AppointmentStatus } from '@prisma/client';
 
-export type DashboardTab = {
+type DashboardTab = {
   // Az URL-ben ez áll: /admin/dashboard?ful=kuka
   key: string;
   status: AppointmentStatus;

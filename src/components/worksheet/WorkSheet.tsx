@@ -5,44 +5,28 @@ import { WithdrawalExceptions, WithdrawalFormTemplate, WithdrawalNotice } from '
 import { GuaranteeSummary, ImpliedWarrantyNotice } from '@/components/legal/Warranty';
 import {
   CheckBox,
+  CompanySheetHeader,
   ComplaintNotice,
-  ContinuationPage,
-  CompanyLines,
-  ItemRows,
-  ItemTableHead,
+  ContinuationPages,
+  ItemTable,
   LineField,
   Sheet,
-  SheetHeader,
   SheetHeading,
   SheetTitle,
   Signatures,
   cell,
   layoutItemRows,
   type ItemRow,
-  type SheetItem,
+  type SheetData,
 } from './SheetParts';
 
 // Nyomtatható munkalap: három A4 oldal. Az 1. oldal a szerződés (munka, díj, nyilatkozatok, aláírások),
 // a 2-3. oldal a tájékoztató: elállási jog, kellékszavatosság, jótállás, panaszkezelés és a nyilatkozatminta.
 // Két példányban nyomtatjuk: az aláírt példány egyike az ügyfélé (üzleten kívül kötött szerződésnél kötelező).
-// Jegy nélkül (data: null) üres, kézzel kitölthető lapot ad, pl. sürgős kiszálláshoz.
-// Az 1. oldalra FRONT_ITEM_ROWS tételsor fér; a többi a tájékoztató után következő pótlapokra kerül,
+// Az előlapra nem férő tételek a tájékoztató után következő pótlapokra kerülnek,
 // így a szerződés oldala mindig egyben marad
 
-export type WorkSheetData = {
-  number: string;
-  customer: { name: string; phone: string; email: string | null; address: string };
-  items: SheetItem[];
-};
-
-// Ennyi tételsor fér az előlapra (a lakcím, a teljesítési határidő és a többletmunka figyelmeztetése miatt 10 helyett 8;
-// a többi tétel a pótlapokra kerül)
-export const FRONT_ITEM_ROWS = 8;
 const EXTRA_WORK_ROWS = 2;
-
-export function layoutWorkSheetRows(items: SheetItem[], rows?: number) {
-  return layoutItemRows(items, FRONT_ITEM_ROWS, rows);
-}
 
 function CheckStatement({ children }: { children: ReactNode }) {
   return (
@@ -53,17 +37,14 @@ function CheckStatement({ children }: { children: ReactNode }) {
   );
 }
 
-function FrontPage({ data, rows, continuationPages }: { data: WorkSheetData | null; rows: ItemRow[]; continuationPages: number }) {
-  const { name, legalName, contact, pricing } = COMPANY;
+function FrontPage({ data, rows, continuationPages }: { data: SheetData | null; rows: ItemRow[]; continuationPages: number }) {
+  const { contact, pricing } = COMPANY;
   const items = data?.items ?? [];
   const total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-  const sheets = continuationPages > 1 ? 'pótlapokon' : 'pótlapon';
 
   return (
     <Sheet>
-      <SheetHeader title="Munkalap" subtitle={<>{name} · {legalName}</>} number={data?.number}>
-        <CompanyLines />
-      </SheetHeader>
+      <CompanySheetHeader title="Munkalap" number={data?.number} />
 
       <section className="mt-3">
         <SheetHeading>Megrendelő</SheetHeading>
@@ -79,26 +60,17 @@ function FrontPage({ data, rows, continuationPages }: { data: WorkSheetData | nu
 
       <section className="mt-3">
         <SheetHeading>Elvégzendő munka</SheetHeading>
-        <table className="w-full border-collapse">
-          <ItemTableHead />
-          <tbody>
-            <ItemRows rows={rows} keyPrefix="elolap" />
-          </tbody>
-          <tfoot>
-            <tr>
-              <td className={`${cell} text-right`} colSpan={3}>Kiszállási díj</td>
-              <td className={cell} />
-            </tr>
-            <tr className="font-bold">
-              <td className={`${cell} text-right`} colSpan={3}>
-                {continuationPages > 0 && <span className="font-normal italic">A tételek a {sheets} folytatódnak. </span>}
-                Becsült díj összesen{continuationPages > 0 && ` (a ${continuationPages > 1 ? 'pótlapokkal' : 'pótlappal'} együtt)`}
-              </td>
-              {/* Tétel nélküli jegynél (hibabejelentés) az összeget a helyszínen írják be */}
-              <td className={`${cell} text-right tabular-nums`}>{items.length > 0 && formatPrice(total)}</td>
-            </tr>
-          </tfoot>
-        </table>
+        <ItemTable
+          rows={rows}
+          keyPrefix="elolap"
+          totals={{
+            extraLabel: 'Kiszállási díj',
+            totalLabel: 'Becsült díj összesen',
+            // Tétel nélküli jegynél (hibabejelentés) az összeget a helyszínen írják be
+            total: items.length > 0 ? formatPrice(total) : undefined,
+            continuationPages,
+          }}
+        />
         <p className="mt-1 text-[8pt] text-slate-700">
           {[pricing.vatNote, pricing.materialNote, pricing.travelNote, pricing.surchargeNote].filter(Boolean).join(' ')}
         </p>
@@ -229,25 +201,20 @@ function InfoPageTwo() {
 }
 
 // rows: az üres munkalapon kért tételsorok száma. Jegyből nyomtatva a tételek száma is növelheti
-export function WorkSheet({ data, rows }: { data: WorkSheetData | null; rows?: number }) {
-  const layout = layoutWorkSheetRows(data?.items ?? [], rows);
+export function WorkSheet({ data, rows }: { data: SheetData | null; rows?: number }) {
+  const layout = layoutItemRows(data?.items ?? [], rows);
 
   return (
     <div className="space-y-8 print:space-y-0">
       <FrontPage data={data} rows={layout.front} continuationPages={layout.pages.length} />
       <InfoPageOne />
       <InfoPageTwo />
-      {layout.pages.map((pageRows, index) => (
-        <ContinuationPage
-          key={index}
-          subtitle="A munkalap része, azzal együtt érvényes."
-          heading="Elvégzendő munka (folytatás)"
-          number={data?.number}
-          rows={pageRows}
-          page={index + 1}
-          total={layout.pages.length}
-        />
-      ))}
+      <ContinuationPages
+        pages={layout.pages}
+        subtitle="A munkalap része, azzal együtt érvényes."
+        heading="Elvégzendő munka (folytatás)"
+        number={data?.number}
+      />
     </div>
   );
 }

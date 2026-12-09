@@ -10,6 +10,7 @@ import { TicketActions } from './TicketActions';
 const mapsHref = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
 const chipClasses = 'rounded-md px-2 py-0.5 text-sm font-semibold';
+const footerLink = 'inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline sm:min-h-0';
 
 export function TicketCard({ ticket, categoryNames }: { ticket: DashboardTicket; categoryNames: Record<ServiceCategory, string> }) {
   const titleId = `jegy-${ticket.id}`;
@@ -144,7 +145,7 @@ export function TicketCard({ ticket, categoryNames }: { ticket: DashboardTicket;
           <div className="flex flex-wrap gap-x-5">
             <Link
               href={`/admin/jegyek/${ticket.id}/munkalap`}
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline sm:min-h-0"
+              className={footerLink}
             >
               <Printer size={16} aria-hidden="true" />
               Munkalap
@@ -152,7 +153,7 @@ export function TicketCard({ ticket, categoryNames }: { ticket: DashboardTicket;
             </Link>
             <Link
               href={`/admin/jegyek/${ticket.id}/jotallas`}
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline sm:min-h-0"
+              className={footerLink}
             >
               <ShieldCheck size={16} aria-hidden="true" />
               Jótállási jegy
@@ -161,7 +162,7 @@ export function TicketCard({ ticket, categoryNames }: { ticket: DashboardTicket;
             {ticket._count.logs > 0 && (
               <Link
                 href={`/admin/jegyek/${ticket.id}#elozmenyek`}
-                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline sm:min-h-0"
+                className={footerLink}
               >
                 <History size={16} aria-hidden="true" />
                 Előzmények ({ticket._count.logs})

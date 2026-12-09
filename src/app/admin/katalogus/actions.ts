@@ -5,10 +5,9 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/dal';
-import { idSchema, serviceSchema } from '@/lib/validation';
+import { formText, idSchema, serviceSchema, type FormState } from '@/lib/validation';
 
-// A beküldött nyers értékek: sikertelen mentésnél ezekkel töltjük vissza az űrlapot,
-// mert a React az action után a mezőket az alapértékükre állítja
+// A beküldött nyers értékek, sikertelen mentésnél ezekkel töltjük vissza az űrlapot
 export type ServiceValues = {
   category: string;
   name: string;
@@ -17,10 +16,7 @@ export type ServiceValues = {
   unit: string;
 };
 
-export type ServiceFormState =
-  | { status: 'idle' }
-  | { status: 'success'; message: string }
-  | { status: 'error'; message: string; fieldErrors?: Record<string, string[] | undefined>; values: ServiceValues };
+export type ServiceFormState = FormState<ServiceValues>;
 
 // Az árlista változása az ügyféloldali varázslóban is azonnal látszódjon
 function revalidateCatalog() {
@@ -28,15 +24,13 @@ function revalidateCatalog() {
   revalidatePath('/felmeres');
 }
 
-const textValue = (value: FormDataEntryValue | null) => (typeof value === 'string' ? value : '');
-
 function readValues(formData: FormData): ServiceValues {
   return {
-    category: textValue(formData.get('category')),
-    name: textValue(formData.get('name')),
-    description: textValue(formData.get('description')),
-    price: textValue(formData.get('price')),
-    unit: textValue(formData.get('unit')),
+    category: formText(formData.get('category')),
+    name: formText(formData.get('name')),
+    description: formText(formData.get('description')),
+    price: formText(formData.get('price')),
+    unit: formText(formData.get('unit')),
   };
 }
 
@@ -49,7 +43,6 @@ function invalidState(error: z.ZodError, values: ServiceValues): ServiceFormStat
   };
 }
 
-// 1. Új szolgáltatás hozzáadása
 export async function addService(_prev: ServiceFormState, formData: FormData): Promise<ServiceFormState> {
   await requireAdmin();
 
@@ -58,9 +51,7 @@ export async function addService(_prev: ServiceFormState, formData: FormData): P
   if (!parsed.success) return invalidState(parsed.error, values);
 
   try {
-    await prisma.serviceCatalog.create({
-      data: { ...parsed.data, isActive: true },
-    });
+    await prisma.serviceCatalog.create({ data: parsed.data });
   } catch (error) {
     console.error('Árlista tétel létrehozása sikertelen:', error);
     return { status: 'error', message: 'Nem sikerült menteni. Próbáld újra.', values };
@@ -70,54 +61,35 @@ export async function addService(_prev: ServiceFormState, formData: FormData): P
   return { status: 'success', message: `Hozzáadva: ${parsed.data.name}` };
 }
 
-// 2. Törlés: ha már szerepelt megrendelésben, csak archiváljuk
+// Ha a tétel már szerepelt igényben, csak archiváljuk (a régi jegyek hivatkoznak rá), egyébként töröljük
 export async function deleteService(formData: FormData) {
   await requireAdmin();
   const id = idSchema.parse(formData.get('id'));
 
-  const usageCount = await prisma.appointmentItem.count({
-    where: { serviceItemId: id }
-  });
+  const usageCount = await prisma.appointmentItem.count({ where: { serviceItemId: id } });
 
   if (usageCount > 0) {
-    // Ha már használták, akkor végleg elrejtjük (archiváljuk)
-    await prisma.serviceCatalog.update({
-      where: { id },
-      data: {
-        isActive: false,
-        isArchived: true
-      }
-    });
+    await prisma.serviceCatalog.update({ where: { id }, data: { isActive: false, isArchived: true } });
   } else {
-    // Ha sosem használták, ténylegesen töröljük az adatbázisból
-    await prisma.serviceCatalog.delete({
-      where: { id },
-    });
+    await prisma.serviceCatalog.delete({ where: { id } });
   }
 
   revalidateCatalog();
 }
 
-// 3. Szolgáltatás ki/be kapcsolása (az aktuális állapotot az adatbázisból olvassuk)
+// Ki/be kapcsolás az árkalkulátorban (az aktuális állapotot az adatbázisból olvassuk)
 export async function toggleService(formData: FormData) {
   await requireAdmin();
   const id = idSchema.parse(formData.get('id'));
 
-  const service = await prisma.serviceCatalog.findUnique({
-    where: { id },
-    select: { isActive: true },
-  });
+  const service = await prisma.serviceCatalog.findUnique({ where: { id }, select: { isActive: true } });
   if (!service) return;
 
-  await prisma.serviceCatalog.update({
-    where: { id },
-    data: { isActive: !service.isActive },
-  });
+  await prisma.serviceCatalog.update({ where: { id }, data: { isActive: !service.isActive } });
 
   revalidateCatalog();
 }
 
-// 4. Szolgáltatás módosítása (Szerkesztés)
 export async function updateService(_prev: ServiceFormState, formData: FormData): Promise<ServiceFormState> {
   await requireAdmin();
 

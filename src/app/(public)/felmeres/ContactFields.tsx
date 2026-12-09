@@ -1,7 +1,8 @@
 import type { ChangeEvent } from 'react';
 import type { ServiceCategory } from '@prisma/client';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
-import type { FieldErrors, RequestForm } from './requestForm';
+import type { FieldErrors } from '@/lib/validation';
+import type { RequestForm } from './requestForm';
 
 type Props = {
   // wizard: árkalkulátor 2. lépése (e-mail kötelező, megjegyzés opcionális)

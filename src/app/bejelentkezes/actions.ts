@@ -7,7 +7,7 @@ import { createSession, deleteSession } from '@/lib/session';
 import { loginSchema } from '@/lib/validation';
 import { checkLoginAllowed, getClientIp, purgeOldLoginAttempts, recordLoginAttempt } from '@/lib/loginGuard';
 
-export type LoginState = { error: string; email?: string } | undefined;
+type LoginState = { error: string; email?: string } | undefined;
 
 export async function login(_prevState: LoginState, formData: FormData): Promise<LoginState> {
   const parsed = loginSchema.safeParse({

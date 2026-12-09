@@ -18,7 +18,7 @@ type SnapshotItem = {
   unitPrice: number;
 };
 
-export type TicketSnapshot = {
+type TicketSnapshot = {
   guestName: string;
   guestPhone: string;
   guestEmail: string | null;

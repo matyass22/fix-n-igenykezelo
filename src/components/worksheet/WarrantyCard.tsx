@@ -2,46 +2,30 @@ import { COMPANY } from '@/lib/company';
 import { GuaranteeCardNote, GuaranteeDetails, ImpliedWarrantyNotice } from '@/components/legal/Warranty';
 import {
   CheckBox,
+  CompanySheetHeader,
   ComplaintNotice,
-  ContinuationPage,
-  CompanyLines,
-  ItemRows,
-  ItemTableHead,
+  ContinuationPages,
+  ItemTable,
   LineField,
   Sheet,
-  SheetHeader,
   SheetHeading,
   SheetTitle,
   SignatureLine,
   cell,
   layoutItemRows,
   type ItemRow,
-  type SheetItem,
+  type SheetData,
 } from './SheetParts';
 
 // Nyomtatható jótállási jegy (249/2004. Korm. rendelet): három A4 oldal, a munka átadásakor adjuk az ügyfélnek.
 // Az 1. oldal az átadott munka adatai (munka, felhasznált anyag, díj, teljesítés napja, aláírás, bélyegző),
 // a 2-3. oldal a jótállásból eredő jogok, a hibabejelentés menete, a törvényes jogok, a panasz
 // és a bejelentések nyilvántartása.
-// Jegy nélkül (data: null) üres, kézzel kitölthető lapot ad. A tételek a jegy mentett adataiból jönnek,
-// a végösszeget kézzel írják be, mert a helyszínen többletmunka és kiszállási díj is felmerülhet.
-// Az 1. oldalra WARRANTY_FRONT_ROWS tételsor fér; a többi a tájékoztató után következő pótlapokra kerül, mint a munkalapon
+// A végösszeget kézzel írják be, mert a helyszínen többletmunka és kiszállási díj is felmerülhet.
+// Az előlapra nem férő tételek a tájékoztató után következő pótlapokra kerülnek, mint a munkalapon
 
-export type WarrantyCardData = {
-  number: string;
-  customer: { name: string; phone: string; address: string };
-  items: SheetItem[];
-};
-
-// Ennyi tételsor fér az előlapra (az anyagtáblázat és a lakcímsor mellett). Ugyanannyi, mint a munkalapon,
-// hogy a két nyomtatvány ugyanazokat a tételeket ugyanarra az oldalra tegye
-export const WARRANTY_FRONT_ROWS = 8;
 const MATERIAL_ROWS = 5;
 const CLAIM_ROWS = 10;
-
-export function layoutWarrantyRows(items: SheetItem[], rows?: number) {
-  return layoutItemRows(items, WARRANTY_FRONT_ROWS, rows);
-}
 
 function StampBox() {
   return (
@@ -51,15 +35,12 @@ function StampBox() {
   );
 }
 
-function FrontPage({ data, rows, continuationPages }: { data: WarrantyCardData | null; rows: ItemRow[]; continuationPages: number }) {
-  const { name, legalName, legal } = COMPANY;
-  const sheets = continuationPages > 1 ? 'pótlapokon' : 'pótlapon';
+function FrontPage({ data, rows, continuationPages }: { data: SheetData | null; rows: ItemRow[]; continuationPages: number }) {
+  const { legal } = COMPANY;
 
   return (
     <Sheet>
-      <SheetHeader title="Jótállási jegy" subtitle={<>{name} · {legalName}</>} number={data?.number}>
-        <CompanyLines />
-      </SheetHeader>
+      <CompanySheetHeader title="Jótállási jegy" number={data?.number} />
 
       <section className="mt-3">
         <SheetHeading>Megrendelő</SheetHeading>
@@ -75,25 +56,11 @@ function FrontPage({ data, rows, continuationPages }: { data: WarrantyCardData |
 
       <section className="mt-3">
         <SheetHeading>Elvégzett munka</SheetHeading>
-        <table className="w-full border-collapse">
-          <ItemTableHead />
-          <tbody>
-            <ItemRows rows={rows} keyPrefix="elolap" />
-          </tbody>
-          <tfoot>
-            <tr>
-              <td className={`${cell} text-right`} colSpan={3}>Többletmunka és kiszállási díj</td>
-              <td className={cell} />
-            </tr>
-            <tr className="font-bold">
-              <td className={`${cell} text-right`} colSpan={3}>
-                {continuationPages > 0 && <span className="font-normal italic">A tételek a {sheets} folytatódnak. </span>}
-                A munka díja összesen{continuationPages > 0 && ` (a ${continuationPages > 1 ? 'pótlapokkal' : 'pótlappal'} együtt)`}
-              </td>
-              <td className={cell} />
-            </tr>
-          </tfoot>
-        </table>
+        <ItemTable
+          rows={rows}
+          keyPrefix="elolap"
+          totals={{ extraLabel: 'Többletmunka és kiszállási díj', totalLabel: 'A munka díja összesen', continuationPages }}
+        />
       </section>
 
       <section className="mt-3">
@@ -222,25 +189,20 @@ function InfoPageTwo() {
 }
 
 // rows: az üres jegyen kért tételsorok száma. Jegyből nyomtatva a tételek száma is növelheti
-export function WarrantyCard({ data, rows }: { data: WarrantyCardData | null; rows?: number }) {
-  const layout = layoutWarrantyRows(data?.items ?? [], rows);
+export function WarrantyCard({ data, rows }: { data: SheetData | null; rows?: number }) {
+  const layout = layoutItemRows(data?.items ?? [], rows);
 
   return (
     <div className="space-y-8 print:space-y-0">
       <FrontPage data={data} rows={layout.front} continuationPages={layout.pages.length} />
       <InfoPageOne />
       <InfoPageTwo />
-      {layout.pages.map((pageRows, index) => (
-        <ContinuationPage
-          key={index}
-          subtitle="A jótállási jegy része, azzal együtt érvényes."
-          heading="Elvégzett munka (folytatás)"
-          number={data?.number}
-          rows={pageRows}
-          page={index + 1}
-          total={layout.pages.length}
-        />
-      ))}
+      <ContinuationPages
+        pages={layout.pages}
+        subtitle="A jótállási jegy része, azzal együtt érvényes."
+        heading="Elvégzett munka (folytatás)"
+        number={data?.number}
+      />
     </div>
   );
 }

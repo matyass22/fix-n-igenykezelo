@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
-import { appointmentSchema, type AppointmentInput } from '@/lib/validation';
+import { appointmentSchema, type AppointmentInput, type FieldErrors } from '@/lib/validation';
 
 // Az igénybejelentő közös adatai és segédfüggvényei (árkalkulátor és hibabejelentés)
 
-export type RequestMode = 'WIZARD' | 'SIMPLE';
+type RequestMode = AppointmentInput['mode'];
 
 export type RequestForm = {
   guestName: string;
@@ -25,10 +25,6 @@ export const EMPTY_FORM: RequestForm = {
 };
 
 export type CartLine = { service: ServiceCatalog; quantity: number };
-
-export type FieldErrors = Record<string, string[] | undefined>;
-
-export type SubmitError = { message: string; fieldErrors?: FieldErrors };
 
 // A hibaösszesítő linkjeinek feliratai
 export const FIELD_LABELS: Record<string, string> = {

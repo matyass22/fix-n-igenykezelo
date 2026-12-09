@@ -1,12 +1,12 @@
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { BadgeCheck } from 'lucide-react';
-import { COMPANY } from '@/lib/company';
+import { COMPANY, SHOW_PLACEHOLDERS } from '@/lib/company';
 
 // A főoldal bizalmi blokkjai (számok, munkák, tanúsítványok). Csak valós adat kerülhet beléjük.
 // Élesben (Production) az üres blokkok rejtve maradnak; helyben és a dev előnézeten helyőrző mutatja a helyüket
-const SHOW_PLACEHOLDERS = process.env.VERCEL_ENV !== 'production';
 
-function Placeholder({ children }: { children: React.ReactNode }) {
+function Placeholder({ children }: { children: ReactNode }) {
   return (
     <div className="rounded-xl border-2 border-dashed border-slate-300 p-6 text-sm text-slate-600">
       <span className="font-bold">Helyőrző: </span>
@@ -15,7 +15,7 @@ function Placeholder({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   const headingId = `${id}-cim`;
 
   return (

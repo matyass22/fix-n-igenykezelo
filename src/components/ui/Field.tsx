@@ -6,13 +6,13 @@ import { ChevronDown } from 'lucide-react';
 // Ha egy oldalon több azonos mezőnevű űrlap van, az idPrefix teszi egyedivé az azonosítókat
 
 export const fieldId = (name: string, prefix = '') => `${prefix}mezo-${name}`;
-export const errorId = (name: string, prefix = '') => `${prefix}hiba-${name}`;
+const errorId = (name: string, prefix = '') => `${prefix}hiba-${name}`;
 const hintId = (name: string, prefix = '') => `${prefix}sugo-${name}`;
 
-export const controlClasses =
+const controlClasses =
   'block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-slate-500 outline-none transition-colors hover:border-slate-400 focus:border-brand focus:ring-2 focus:ring-brand-ring aria-invalid:border-red-600 aria-invalid:focus:ring-red-200 disabled:bg-slate-100 disabled:text-slate-600';
 
-export type ControlA11y = {
+type ControlA11y = {
   id: string;
   name: string;
   required?: boolean;
