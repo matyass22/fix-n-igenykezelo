@@ -1,36 +1,55 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-barlow-condensed), var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme {
-  /* Arculat: ipari szürke alap (slate) + biztonsági narancs kiemelés.
-     Narancs gombon fehér szöveghez orange-700 kell (5,18:1), az orange-600 csak 3,56:1 */
-  --color-brand: #c2410c;
-  --color-brand-hover: #9a3412;
-  --color-brand-soft: #fff7ed;
-  --color-brand-ring: #fed7aa;
+  /* Arculat: a szórólap sötétkékje a szöveghez és a szerkezethez, egyetlen márkakék a fő műveletekhez.
+     A szórólap #1f6fe0 kékje fehér felirattal csak 4,45:1, ezért a gombokhoz a sötétebb #1760d0 kell (5,8:1) */
+  --color-ink: #0f2447;
+  --color-brand: #1760d0;
+  --color-brand-hover: #124fae;
+  --color-brand-soft: #eaf1fc;
+  --color-brand-ring: #b9d0f5;
+  /* Márkakék sötétkék alapon (lábléc): az alap márkakék ott nem elég kontrasztos */
+  --color-brand-light: #6ea8f7;
 
-  /* Kevés, rövid animáció: panelek megjelenése és lépésváltás */
+  /* Egy lekerekítési skála: vezérlők rounded-lg, kártyák és panelek rounded-xl.
+     Egy árnyék, a sötétkékből tónusozva */
+  --shadow-card: 0 1px 2px rgb(15 36 71 / 0.06), 0 4px 12px rgb(15 36 71 / 0.06);
+
+  /* Panelek megjelenése */
   --animate-fade-in: fade-in 200ms ease-out both;
-  --animate-rise-in: rise-in 250ms ease-out both;
 
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
   }
-
-  @keyframes rise-in {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: none; }
-  }
 }
 
 @layer base {
   h1, h2, h3, h4 {
-    font-family: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  h1, h2 {
+    font-family: var(--font-heading);
+  }
+
+  ::selection {
+    background-color: var(--color-brand-ring);
+    color: var(--color-ink);
+  }
+
+  input, textarea {
+    caret-color: var(--color-brand);
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 
   /* Látható fókuszkeret billentyűzetes használathoz; egérkattintásnál nem jelenik meg */
@@ -40,8 +59,7 @@
   }
 
   /* A Tailwind 4 alapból nem ad kéz kurzort a gombokra */
-  button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]) {
+  button:not(:disabled) {
     cursor: pointer;
   }
 }
@@ -56,4 +74,11 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Nyomtatott lapok (admin: munkalap, jótállási jegy): A4 margó nélkül. Így a böngésző nem ír a lap szélére
+   fejlécet és láblécet (oldal címe, link, dátum); a lapszélt a lap saját belső térköze adja (Sheet) */
+@page munkalap {
+  size: A4;
+  margin: 0;
 }
