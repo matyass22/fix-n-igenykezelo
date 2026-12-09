@@ -1,3 +1,8 @@
+
+
+--NEM VÉGLEGESÍTETT, JOGI MEGERŐSÍTÉSRE VÁR (Edi)--
+
+
 # Adatvédelmi incidens: mit csinálunk
 
 Belső eljárás a Fix-N weboldalhoz és a hozzá tartozó adatbázishoz. Nem nyilvános oldal.
