@@ -3,7 +3,6 @@
 const sizes = {
   sm: 'text-[1.75rem]',
   md: 'text-4xl',
-  lg: 'text-5xl',
 };
 
 const tones = {

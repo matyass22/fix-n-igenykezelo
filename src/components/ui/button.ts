@@ -2,7 +2,7 @@
 // A megjelenítést (display) és a méretet külön paraméter adja: a className-ben ne írjuk felül őket,
 // mert az ütköző Tailwind osztályok (pl. inline-flex és hidden, px-5 és px-0) közül nem a később írt nyer
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-soft';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger-soft';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm';
 
 const base =
@@ -12,7 +12,6 @@ const variants: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-white hover:bg-brand-hover',
   secondary: 'border border-slate-300 bg-white text-ink hover:border-slate-400 hover:bg-slate-50',
   ghost: 'text-ink hover:bg-slate-100',
-  danger: 'bg-red-700 text-white hover:bg-red-800',
   'danger-soft': 'bg-red-50 text-red-700 hover:bg-red-100',
 };
 

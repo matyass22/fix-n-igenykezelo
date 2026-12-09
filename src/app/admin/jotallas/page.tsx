@@ -3,10 +3,9 @@ import Link from 'next/link';
 import { FileText } from 'lucide-react';
 import { requireAdmin } from '@/lib/dal';
 import { buttonClasses } from '@/components/ui/button';
+import { PrintScreen } from '@/components/worksheet/PrintScreen';
 import { RowsForm } from '@/components/worksheet/RowsForm';
 import { parseRows } from '@/components/worksheet/SheetParts';
-import { WARRANTY_FRONT_ROWS } from '@/components/worksheet/WarrantyCard';
-import { WarrantyCardScreen } from '@/components/worksheet/WarrantyCardScreen';
 
 export const metadata: Metadata = {
   title: 'Üres jótállási jegy',
@@ -16,10 +15,11 @@ export const metadata: Metadata = {
 // A tételsorok száma az URL-ben van (?sorok=N), mint az üres munkalapon
 export default async function BlankWarrantyCardPage({ searchParams }: PageProps<'/admin/jotallas'>) {
   await requireAdmin();
-  const rows = parseRows((await searchParams).sorok, WARRANTY_FRONT_ROWS);
+  const rows = parseRows((await searchParams).sorok);
 
   return (
-    <WarrantyCardScreen
+    <PrintScreen
+      kind="jotallas"
       title="Üres jótállási jegy"
       description="Kézzel kitölthető jótállási jegy, ha a munkához nincs jegy. Érdemes előre nyomtatni belőle."
       actions={
@@ -28,7 +28,7 @@ export default async function BlankWarrantyCardPage({ searchParams }: PageProps<
           Üres munkalap
         </Link>
       }
-      controls={<RowsForm action="/admin/jotallas" rows={rows} frontRows={WARRANTY_FRONT_ROWS} />}
+      controls={<RowsForm action="/admin/jotallas" rows={rows} />}
       data={null}
       rows={rows}
     />

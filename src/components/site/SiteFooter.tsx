@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Building2, CalendarClock, Clock, Mail, MapPin, MessageCircle, Phone, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { COMPANY, phoneHref } from '@/lib/company';
 import { Wordmark } from '@/components/ui/Wordmark';
-import { NAV_LINKS } from './navLinks';
+import { FOOTER_LINKS } from './navLinks';
 
 type ContactItem = {
   icon: LucideIcon;
@@ -62,7 +62,7 @@ export function SiteFooter() {
         <nav aria-labelledby="lablec-menu-cim">
           <h2 id="lablec-menu-cim" className="font-sans text-lg font-semibold text-white">Oldalak</h2>
           <ul className="mt-4 space-y-2">
-            {[...NAV_LINKS.filter((link) => link.href !== '#kapcsolat'), { href: '/vasarlasi-feltetelek', label: 'Vásárlási feltételek' }, { href: '/panaszkezeles', label: 'Panaszkezelés' }, { href: '/impresszum', label: 'Impresszum' }, { href: '/adatkezeles', label: 'Adatkezelési tájékoztató' }].map((link) => (
+            {FOOTER_LINKS.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="hover:text-white hover:underline">{link.label}</Link>
               </li>

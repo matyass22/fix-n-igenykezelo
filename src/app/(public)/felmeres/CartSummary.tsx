@@ -11,6 +11,35 @@ type ContinueProps = {
   onContinue: () => void;
 };
 
+// A kiválasztott munkák listája (kosár és áttekintés)
+export function CartLines({ lines, className = '' }: { lines: CartLine[]; className?: string }) {
+  return (
+    <ul className={`divide-y divide-slate-100 ${className}`}>
+      {lines.map(({ service, quantity }) => (
+        <li key={service.id} className="flex justify-between gap-3 py-2.5 text-sm">
+          <span className="text-slate-700">
+            <span className="font-semibold tabular-nums text-ink">{quantity} ×</span> {service.name}
+          </span>
+          <span className="shrink-0 font-semibold tabular-nums text-ink">{formatPrice(service.price * quantity)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function CartTotal({ total, className = '' }: { total: number; className?: string }) {
+  return (
+    <div className={`border-t border-slate-200 ${className}`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="font-semibold text-ink">Becsült végösszeg</span>
+        <span className="font-heading text-3xl font-bold tabular-nums text-ink">{formatPrice(total)}</span>
+      </div>
+      <p className="mt-1 text-sm text-slate-600">A végleges árat egyeztetés után rögzítjük.</p>
+      <PriceNotes className="mt-3" />
+    </div>
+  );
+}
+
 // Asztali nézet: a munkalista mellett ragadó kosár
 export function CartPanel({ lines, total, error, onContinue }: ContinueProps & { lines: CartLine[] }) {
   return (
@@ -20,26 +49,10 @@ export function CartPanel({ lines, total, error, onContinue }: ContinueProps & {
       {lines.length === 0 ? (
         <p className="mt-3 text-slate-600">Még nem választott munkát. Nyissa le a szakágat, és adja hozzá, amire szüksége van.</p>
       ) : (
-        <ul className="mt-3 max-h-80 divide-y divide-slate-100 overflow-y-auto">
-          {lines.map(({ service, quantity }) => (
-            <li key={service.id} className="flex justify-between gap-3 py-2.5 text-sm">
-              <span className="text-slate-700">
-                <span className="font-semibold tabular-nums text-ink">{quantity} ×</span> {service.name}
-              </span>
-              <span className="shrink-0 font-semibold tabular-nums text-ink">{formatPrice(service.price * quantity)}</span>
-            </li>
-          ))}
-        </ul>
+        <CartLines lines={lines} className="mt-3 max-h-80 overflow-y-auto" />
       )}
 
-      <div className="mt-4 border-t border-slate-200 pt-4">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="font-semibold text-ink">Becsült végösszeg</span>
-          <span className="font-heading text-3xl font-bold tabular-nums text-ink">{formatPrice(total)}</span>
-        </div>
-        <p className="mt-1 text-sm text-slate-600">A végleges árat egyeztetés után rögzítjük.</p>
-        <PriceNotes className="mt-3" />
-      </div>
+      <CartTotal total={total} className="mt-4 pt-4" />
 
       {error && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{error}</p>}
 

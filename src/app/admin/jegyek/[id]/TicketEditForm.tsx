@@ -7,11 +7,12 @@ import { AlertCircle, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
 import type { TicketWithItems } from '@/lib/types';
 import { formatPrice } from '@/lib/constants';
+import type { ActionError } from '@/lib/validation';
 import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/Card';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { dashboardHref } from '../../dashboard/tabs';
-import { updateTicket, type TicketUpdateResult } from './actions';
+import { updateTicket } from './actions';
 
 type ItemRow = {
   catalogId: string;
@@ -22,8 +23,6 @@ type ItemRow = {
   unitPrice: string;
   quantity: string;
 };
-
-type UpdateError = Extract<TicketUpdateResult, { ok: false }>;
 
 // Panelcím: a kis címek a törzsszöveg betűjével, a keskeny címsorbetű a nagy címeknek jár
 const PANEL_HEADING = 'font-sans text-lg font-semibold';
@@ -79,7 +78,7 @@ export default function TicketEditForm({
 
   const [selectedServiceId, setSelectedServiceId] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState<UpdateError | null>(null);
+  const [error, setError] = useState<ActionError | null>(null);
 
   // Sikertelen mentés után a hibaösszesítőre kerül a fókusz
   useEffect(() => {

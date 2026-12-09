@@ -8,7 +8,7 @@ export const SESSION_COOKIE = 'session';
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Csak azonosító és szerepkör kerül a cookie-ba, személyes adat nem
-export type SessionPayload = {
+type SessionPayload = {
   userId: string;
   role: UserRole;
 };
@@ -21,7 +21,7 @@ function getSecretKey() {
   return new TextEncoder().encode(secret);
 }
 
-export async function encrypt(payload: SessionPayload) {
+async function encrypt(payload: SessionPayload) {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()

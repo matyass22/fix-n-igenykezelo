@@ -4,6 +4,10 @@ export type Step = 1 | 2 | 3;
 
 const STEP_LABELS = ['Munkák', 'Elérhetőség', 'Áttekintés'];
 
+// A lépések címe: lépésváltáskor programból kap fókuszt (képernyőolvasónak), ezért nem kap fókuszkeretet;
+// a görgetés a ragadós fejléc alá igazodik
+export const STEP_HEADING_CLASS = 'scroll-mt-24 font-sans text-2xl font-semibold focus:outline-none';
+
 // A lépések sora. A már elvégzett lépésre vissza lehet kattintani.
 // Mobilon három keskeny sáv a lépések nevével, szélesebb kijelzőn számozott körök
 export function StepIndicator({ step, onStepClick }: { step: Step; onStepClick: (step: Step) => void }) {

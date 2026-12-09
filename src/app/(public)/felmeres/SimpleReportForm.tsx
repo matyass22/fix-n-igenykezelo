@@ -4,12 +4,13 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Send } from 'lucide-react';
 import type { ServiceCategory } from '@prisma/client';
+import type { ActionError } from '@/lib/validation';
 import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/Card';
 import { submitAppointment } from './actions';
 import { ContactFields } from './ContactFields';
 import { ErrorSummary } from './ErrorSummary';
-import { buildPayload, validatePayload, type RequestForm, type SubmitError } from './requestForm';
+import { buildPayload, validatePayload, type RequestForm } from './requestForm';
 import { PrivacyNotice } from './PrivacyNotice';
 import { HoneypotField, useSubmitGuard } from './submitGuard';
 
@@ -25,7 +26,7 @@ export default function SimpleReportForm({
 }) {
   const router = useRouter();
   const [showErrors, setShowErrors] = useState(false);
-  const [serverError, setServerError] = useState<SubmitError | null>(null);
+  const [serverError, setServerError] = useState<ActionError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const { trap, setTrap, getGuard } = useSubmitGuard();
@@ -54,7 +55,7 @@ export default function SimpleReportForm({
       setServerError(result);
     } catch (error) {
       console.error('Hiba történt a küldéskor:', error);
-      setServerError({ message: 'Hiba történt a küldés során. Kérjük, próbálja újra.' });
+      setServerError({ ok: false, message: 'Hiba történt a küldés során. Kérjük, próbálja újra.' });
     }
     setAttempt((value) => value + 1);
     setIsSubmitting(false);

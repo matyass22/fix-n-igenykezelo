@@ -26,18 +26,8 @@ export default function ImpresszumPage() {
 
       <LegalSection title="Elérhetőség">
         <dl className="space-y-3">
-          <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-            <dt className="shrink-0 text-slate-600 sm:w-56">Telefon</dt>
-            <dd className="font-medium">
-              <a href={phoneHref(contact.phone)} className="text-brand hover:underline">{contact.phone}</a>
-            </dd>
-          </div>
-          <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-            <dt className="shrink-0 text-slate-600 sm:w-56">E-mail</dt>
-            <dd className="font-medium">
-              <a href={`mailto:${contact.email}`} className="text-brand hover:underline">{contact.email}</a>
-            </dd>
-          </div>
+          <LegalRow label="Telefon" value={contact.phone} field="contact.phone" href={phoneHref(contact.phone)} />
+          <LegalRow label="E-mail" value={contact.email} field="contact.email" href={`mailto:${contact.email}`} />
           <LegalRow label="Telefonos elérhetőség" value={contact.availability} field="contact.availability" />
         </dl>
       </LegalSection>

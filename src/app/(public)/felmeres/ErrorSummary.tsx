@@ -3,7 +3,8 @@
 import { useEffect, useRef } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { fieldId } from '@/components/ui/Field';
-import { FIELD_LABELS, type FieldErrors } from './requestForm';
+import type { FieldErrors } from '@/lib/validation';
+import { FIELD_LABELS } from './requestForm';
 
 // Fókuszálható hibaösszesítő, minden hibás mezőre linkkel. Minden új sikertelen kísérletnél (focusKey)
 // megkapja a fókuszt, így billentyűzettel és képernyőolvasóval is azonnal észrevehető

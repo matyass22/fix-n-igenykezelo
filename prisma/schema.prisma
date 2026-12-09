@@ -1,5 +1,5 @@
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   url       = env("DATABASE_URL")
   // Pooler nélküli kapcsolat a migrációkhoz: a Neon pooleren (PgBouncer) a migrációs zárolás beragadhat
   directUrl = env("DIRECT_URL")
@@ -9,9 +9,7 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// -------------------------------------------------------------
 // ENUMOK (Kategóriák és Státuszok)
-// -------------------------------------------------------------
 enum ServiceCategory {
   VILLANYSZERELES
   GEPESZET_VIZ
@@ -36,13 +34,11 @@ enum UserRole {
 }
 
 enum TicketLogAction {
-  EDIT   // Szerkesztő oldali mentés
+  EDIT // Szerkesztő oldali mentés
   STATUS // Státuszváltás (kuka és visszaállítás is)
 }
 
-// -------------------------------------------------------------
 // 0. FELHASZNÁLÓK (Admin belépés)
-// -------------------------------------------------------------
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -50,118 +46,106 @@ model User {
   role         UserRole @default(ADMIN)
   createdAt    DateTime @default(now())
 
-  ticketLogs   TicketEditLog[]
+  ticketLogs TicketEditLog[]
 }
 
-// -------------------------------------------------------------
 // 1. TICKET / IGÉNY
-// -------------------------------------------------------------
 model Appointment {
-  id          String            @id @default(cuid())
-  
-  guestName   String
-  guestEmail  String?
-  guestPhone  String
-  address     String
-  
-  description String            @db.Text
+  id String @id @default(cuid())
+
+  guestName  String
+  guestEmail String?
+  guestPhone String
+  address    String
+
+  description String           @db.Text
   category    ServiceCategory?
-  
-  status      AppointmentStatus @default(PENDING)
-  createdAt   DateTime          @default(now())
+
+  status    AppointmentStatus @default(PENDING)
+  createdAt DateTime          @default(now())
 
   // Admin szerkesztés az egyeztetés után
   adminNote     String?   @db.Text // Belső megjegyzés, az ügyfél nem látja
-  originalTotal Int?               // Az ügyfél által beküldött végösszeg, az első admin módosításkor rögzítjük
-  editedAt      DateTime?          // Utolsó admin módosítás (a státuszváltás nem számít bele)
+  originalTotal Int? // Az ügyfél által beküldött végösszeg, az első admin módosításkor rögzítjük
+  editedAt      DateTime? // Utolsó admin módosítás (a státuszváltás nem számít bele)
 
   // Kapcsolat a kiválasztott szolgáltatásokhoz (A kosár tartalma)
-  items       AppointmentItem[]
+  items AppointmentItem[]
 
   // Módosítási napló (szerkesztések és státuszváltások)
-  logs        TicketEditLog[]
+  logs TicketEditLog[]
 
   @@index([status])
 }
 
-// -------------------------------------------------------------
 // 2. SZOLGÁLTATÁS KATALÓGUS (Az árlista)
-// -------------------------------------------------------------
 model ServiceCatalog {
-  id          String            @id @default(cuid())
-  category    ServiceCategory 
+  id          String          @id @default(cuid())
+  category    ServiceCategory
   name        String
-  description String?           @db.Text            
-  price       Int 
-  unit        String            @default("db")          
-  isActive    Boolean           @default(true)
-  isArchived    Boolean           @default(false) 
+  description String?         @db.Text
+  price       Int
+  unit        String          @default("db")
+  isActive    Boolean         @default(true)
+  isArchived  Boolean         @default(false)
 
   appointmentItems AppointmentItem[]
 }
 
-// -------------------------------------------------------------
 // 3. KOSÁR TÉTELEK (Kapcsolótábla a Ticket és a Katalógus között)
-// -------------------------------------------------------------
 model AppointmentItem {
-  id              String         @id @default(cuid())
-  quantity        Int            
-  priceAtBooking  Int            
-  
-  appointmentId   String
-  appointment     Appointment    @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
-  
-  serviceItemId   String
-  serviceCatalog  ServiceCatalog @relation(fields: [serviceItemId], references: [id])
-}
-
-// -------------------------------------------------------------
-// 4. JEGY MÓDOSÍTÁSI NAPLÓ (ki, mikor, mit változtatott)
-// -------------------------------------------------------------
-model TicketEditLog {
-  id            String          @id @default(cuid())
-  createdAt     DateTime        @default(now())
-  action        TicketLogAction
+  id             String @id @default(cuid())
+  quantity       Int
+  priceAtBooking Int
 
   appointmentId String
-  appointment   Appointment     @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  serviceItemId  String
+  serviceCatalog ServiceCatalog @relation(fields: [serviceItemId], references: [id])
+}
+
+// 4. JEGY MÓDOSÍTÁSI NAPLÓ (ki, mikor, mit változtatott)
+model TicketEditLog {
+  id        String          @id @default(cuid())
+  createdAt DateTime        @default(now())
+  action    TicketLogAction
+
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
 
   // Az admin fiók törlése után is látszódjon, ki volt: az e-mail címet pillanatképként is eltesszük
-  userId        String?
-  user          User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
-  userEmail     String
+  userId    String?
+  user      User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userEmail String
 
   // Megjelenítésre kész változáslista: [{ kind, label, from, to }]
-  changes       Json
+  changes Json
 
   @@index([appointmentId, createdAt])
 }
 
-// -------------------------------------------------------------
 // 5. SZAKÁGAK TARTALMA (főoldali név, leírás, munkalista, sorrend)
-// -------------------------------------------------------------
 // A szakágak köre fix (ServiceCategory enum), csak a megjelenített tartalmukat szerkeszti az admin
 model ServiceCategoryContent {
   category    ServiceCategory @id
   name        String
   description String?         @db.Text // Rövid leírás a főoldalon a név alatt
-  jobs        String[]                 // Vállalt munkák, soronként egy
+  jobs        String[] // Vállalt munkák, soronként egy
   sortOrder   Int             @default(0)
   showOnHome  Boolean         @default(true)
   updatedAt   DateTime        @updatedAt
 }
 
-// -------------------------------------------------------------
 // 6. BELÉPÉSI KÍSÉRLETEK (korlátozás és napló)
-// -------------------------------------------------------------
 // Egy sor minden belépési kísérlet, sikeres és sikertelen egyaránt. Két dolgot szolgál:
 // a sorozatos próbálkozás korlátozását és a belépések naplóját.
 // Felhasználóhoz szándékosan nem kapcsoljuk: nem létező e-mail címmel is próbálkoznak,
 // és a napló a fiók törlése után is maradjon meg
 model LoginAttempt {
   id        String   @id @default(cuid())
-  email     String              // A megadott e-mail cím, kisbetűsítve (nem feltétlenül létező fiók)
-  ip        String?             // Az x-forwarded-for első eleme; helyi fejlesztésnél hiányozhat
+  email     String // A megadott e-mail cím, kisbetűsítve (nem feltétlenül létező fiók)
+  ip        String? // Az x-forwarded-for első eleme; helyi fejlesztésnél hiányozhat
   success   Boolean
   createdAt DateTime @default(now())
 

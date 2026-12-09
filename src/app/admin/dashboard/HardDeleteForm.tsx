@@ -1,7 +1,7 @@
 "use client";
 
-import { LoaderCircle, Trash2 } from 'lucide-react';
-import { SubmitButton } from '@/components/ui/SubmitButton';
+import { Trash2 } from 'lucide-react';
+import { PendingLabel, SubmitButton } from '@/components/ui/SubmitButton';
 import { hardDeleteTicket } from './actions';
 
 // Végleges törlés: visszafordíthatatlan, ezért megerősítés nélkül nem küldjük el
@@ -12,12 +12,7 @@ export function HardDeleteForm({ id, guestName }: { id: string; guestName: strin
       <SubmitButton
         variant="danger-soft"
         size="sm"
-        pendingLabel={
-          <>
-            <LoaderCircle size={16} className="motion-safe:animate-spin" aria-hidden="true" />
-            Törlés...
-          </>
-        }
+        pendingLabel={<PendingLabel>Törlés...</PendingLabel>}
         onClick={(event) => {
           if (!window.confirm(`Biztosan véglegesen törlöd ${guestName} jegyét? Ez nem vonható vissza.`)) {
             event.preventDefault();

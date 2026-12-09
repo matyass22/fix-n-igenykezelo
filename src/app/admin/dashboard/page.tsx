@@ -5,6 +5,7 @@ import type { AppointmentStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/dal';
 import { getCategoryNames } from '@/lib/categories';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { DASHBOARD_TABS, dashboardHref, tabFromParam } from './tabs';
 import { StatusTabs } from './StatusTabs';
@@ -67,13 +68,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<'/admin
         </h2>
 
         {tickets.length === 0 ? (
-          <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-            <span className="mb-3 flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
-              <Inbox size={24} aria-hidden="true" />
-            </span>
-            <p className="text-lg font-semibold text-ink">{tab.emptyTitle}</p>
-            <p className="mt-1 max-w-md text-slate-600">{tab.emptyText}</p>
-          </div>
+          <EmptyState icon={Inbox} title={tab.emptyTitle} text={tab.emptyText} />
         ) : (
           <ul className="space-y-4">
             {tickets.map((ticket) => (

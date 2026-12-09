@@ -1,25 +1,8 @@
 // A cég adatai és a főoldal bizalmi blokkjai. Csak valós adat kerüljön ide!
 // Üres mező vagy üres lista esetén élesben (Production) a blokk nem jelenik meg,
 // fejlesztéskor és a dev előnézeten pedig helyőrző mutatja a helyét.
-// Forrás: a cég szórólapja (public/fixn_logo.jpg) és a vállalkozó adatközlése.
-
-export type CompanyStat = {
-  value: string;
-  label: string;
-};
-
-export type CompanyProject = {
-  title: string;
-  category: string;
-  description: string;
-  // Kép a public mappából, pl. src: '/munkak/kep.jpg'
-  image?: { src: string; alt: string };
-};
-
-export type CompanyCertificate = {
-  name: string;
-  issuer?: string;
-};
+// Forrás: a cég szórólapja (docs/szorolap.jpg) és a vállalkozó adatközlése.
+export const SHOW_PLACEHOLDERS = process.env.VERCEL_ENV !== 'production';
 
 type Company = {
   name: string;
@@ -65,7 +48,6 @@ type Company = {
     // A jótállás jogi tartalmát a src/components/legal/Warranty.tsx fogalmazza meg, egy helyen
     warrantyMonths: number;
   };
-  // Akik technikailag hozzáférhetnek az ügyféladathoz
   // A vásárlási feltételek oldal nyitott pontjai. Üresen fejlesztéskor jelölés, élesben kimarad a szakasz
   terms: {
     payment: string;
@@ -81,10 +63,12 @@ type Company = {
     responseTime: string;
     arbitrationBoard: { name: string; address: string; email: string; phone: string; web: string };
   };
+  // Akik technikailag hozzáférhetnek az ügyféladathoz
   processors: { name: string; role: string; location: string }[];
-  stats: CompanyStat[];
-  projects: CompanyProject[];
-  certificates: CompanyCertificate[];
+  stats: { value: string; label: string }[];
+  // Kép a public mappából, pl. src: '/munkak/kep.jpg'
+  projects: { title: string; category: string; description: string; image?: { src: string; alt: string } }[];
+  certificates: { name: string; issuer?: string }[];
 };
 
 // A 249/2004. Korm. rendelet szerint lakás-karbantartásra legalább 6 hónap jótállás kötelező

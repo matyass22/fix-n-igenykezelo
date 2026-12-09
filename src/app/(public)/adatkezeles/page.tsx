@@ -22,18 +22,13 @@ export default function AdatkezelesPage() {
           <LegalRow label="Nyilvántartási szám" value={registrationNumber} field="registrationNumber" />
           <LegalRow label="Adószám" value={taxNumber} field="taxNumber" />
           <LegalRow label="Székhely" value={contact.address} field="contact.address" />
-          <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-            <dt className="shrink-0 text-slate-600 sm:w-56">Adatvédelmi ügyek</dt>
-            <dd className="font-medium">
-              <a href={`mailto:${contact.privacyEmail}`} className="text-brand hover:underline">{contact.privacyEmail}</a>
-            </dd>
-          </div>
-          <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-            <dt className="shrink-0 text-slate-600 sm:w-56">Telefon</dt>
-            <dd className="font-medium">
-              <a href={phoneHref(contact.phone)} className="text-brand hover:underline">{contact.phone}</a>
-            </dd>
-          </div>
+          <LegalRow
+            label="Adatvédelmi ügyek"
+            value={contact.privacyEmail}
+            field="contact.privacyEmail"
+            href={`mailto:${contact.privacyEmail}`}
+          />
+          <LegalRow label="Telefon" value={contact.phone} field="contact.phone" href={phoneHref(contact.phone)} />
         </dl>
         <p>Adatvédelmi tisztviselőt nem alkalmazunk, mert a tevékenység ezt nem teszi kötelezővé.</p>
       </LegalSection>

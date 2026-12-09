@@ -5,9 +5,16 @@ import { Wordmark } from '@/components/ui/Wordmark';
 
 // A nyomtatható lapok (munkalap, jótállási jegy) közös építőelemei. Egy lap egy A4-es oldal
 
-export type SheetItem = { id: string; name: string; quantity: number; unit: string; unitPrice: number };
+type SheetItem = { id: string; name: string; quantity: number; unit: string; unitPrice: number };
 // Egy tételsor: kitöltött tétel vagy üres, kézzel kitölthető sor
 export type ItemRow = SheetItem | null;
+
+// A jegy adatai a nyomtatványon. Jegy nélkül (null) üres, kézzel kitölthető lap készül
+export type SheetData = {
+  number: string;
+  customer: { name: string; phone: string; email: string | null; address: string };
+  items: SheetItem[];
+};
 
 // Nyomtatáskor a @page margója 0 (globals.css), ezért a lapszélt itt a belső térköz adja. A box-decoration-clone
 // miatt a térköz akkor is megmarad, ha egy nagyon hosszú táblázat a következő oldalra folyik át
@@ -59,6 +66,9 @@ export function Signatures() {
   );
 }
 
+// Ennyi tételsor fér az előlapra. A munkalapon és a jótállási jegyen ugyanannyi, hogy a két nyomtatvány
+// ugyanazokat a tételeket ugyanarra az oldalra tegye
+export const FRONT_ROWS = 8;
 // Az üres lapon beállítható tételsorok felső határa
 export const MAX_BLANK_ROWS = 200;
 // A jegy tételei után legalább ennyi üres sor marad a helyszíni kiegészítésnek
@@ -67,66 +77,92 @@ const MIN_EMPTY_ROWS = 2;
 // (A4 297mm − 2×12mm térköz ≈ 273mm, ebből a fejléc, a rovatcím és az aláírások ≈ 56mm, egy sor 6.5mm)
 export const CONTINUATION_ROWS = 30;
 
-// A tételsorok elosztása: előbb az előlapra (frontRows sor fér rá), a maradék annyi pótlapra,
-// amennyi kell — pótlaponként CONTINUATION_ROWS sor, így a sorok száma tetszőlegesen nőhet.
+// A tételsorok elosztása: előbb az előlapra, a maradék annyi pótlapra, amennyi kell.
 // rows: az üres lapon kért sorok száma; jegyből nyomtatva a tételek száma is növelheti
-export function layoutItemRows(items: SheetItem[], frontRows: number, rows = frontRows) {
+export function layoutItemRows(items: SheetItem[], rows = FRONT_ROWS) {
   const total = Math.max(rows, items.length + MIN_EMPTY_ROWS);
   const all: ItemRow[] = Array.from({ length: total }, (_, index) => items[index] ?? null);
 
-  const rest = all.slice(frontRows);
+  const rest = all.slice(FRONT_ROWS);
   const pages: ItemRow[][] = [];
   for (let start = 0; start < rest.length; start += CONTINUATION_ROWS) {
     pages.push(rest.slice(start, start + CONTINUATION_ROWS));
   }
 
-  return { front: all.slice(0, frontRows), pages };
+  return { front: all.slice(0, FRONT_ROWS), pages };
 }
 
 // Az URL ?sorok=N értéke. Hibás vagy hiányzó értéknél az alapértelmezett, tartományon kívülinél a legközelebbi határ
-export function parseRows(value: string | string[] | undefined, min: number) {
+export function parseRows(value: string | string[] | undefined) {
   const rows = Number.parseInt(typeof value === 'string' ? value : '', 10);
-  if (!Number.isFinite(rows)) return min;
-  return Math.min(MAX_BLANK_ROWS, Math.max(min, rows));
+  if (!Number.isFinite(rows)) return FRONT_ROWS;
+  return Math.min(MAX_BLANK_ROWS, Math.max(FRONT_ROWS, rows));
 }
 
 export const cell = 'border border-slate-400 px-1.5 py-1';
 
-export function ItemTableHead() {
-  return (
-    <thead>
-      <tr className="bg-slate-100 text-left">
-        <th className={cell}>Megnevezés</th>
-        <th className={`${cell} w-[24mm] text-right`}>Mennyiség</th>
-        <th className={`${cell} w-[26mm] text-right`}>Egységár</th>
-        <th className={`${cell} w-[28mm] text-right`}>Összeg</th>
-      </tr>
-    </thead>
-  );
-}
+type ItemTotals = {
+  extraLabel: string;
+  totalLabel: string;
+  total?: string;
+  // Hány pótlapon folytatódnak a tételek
+  continuationPages: number;
+};
 
-export function ItemRows({ rows, keyPrefix }: { rows: ItemRow[]; keyPrefix: string }) {
-  return rows.map((item, index) =>
-    item ? (
-      <tr key={item.id} className="break-inside-avoid">
-        <td className={cell}>{item.name}</td>
-        <td className={`${cell} text-right tabular-nums`}>{item.quantity} {item.unit}</td>
-        <td className={`${cell} text-right tabular-nums`}>{formatPrice(item.unitPrice)}</td>
-        <td className={`${cell} text-right tabular-nums`}>{formatPrice(item.unitPrice * item.quantity)}</td>
-      </tr>
-    ) : (
-      <tr key={`${keyPrefix}-${index}`} className="h-[6.5mm] break-inside-avoid">
-        <td className={cell} />
-        <td className={cell} />
-        <td className={cell} />
-        <td className={cell} />
-      </tr>
-    ),
+// A tételtáblázat. Az előlapon összesítő sorokkal, a pótlapon anélkül
+export function ItemTable({ rows, keyPrefix, totals }: { rows: ItemRow[]; keyPrefix: string; totals?: ItemTotals }) {
+  const pages = totals?.continuationPages ?? 0;
+
+  return (
+    <table className="w-full border-collapse">
+      <thead>
+        <tr className="bg-slate-100 text-left">
+          <th className={cell}>Megnevezés</th>
+          <th className={`${cell} w-[24mm] text-right`}>Mennyiség</th>
+          <th className={`${cell} w-[26mm] text-right`}>Egységár</th>
+          <th className={`${cell} w-[28mm] text-right`}>Összeg</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((item, index) =>
+          item ? (
+            <tr key={item.id} className="break-inside-avoid">
+              <td className={cell}>{item.name}</td>
+              <td className={`${cell} text-right tabular-nums`}>{item.quantity} {item.unit}</td>
+              <td className={`${cell} text-right tabular-nums`}>{formatPrice(item.unitPrice)}</td>
+              <td className={`${cell} text-right tabular-nums`}>{formatPrice(item.unitPrice * item.quantity)}</td>
+            </tr>
+          ) : (
+            <tr key={`${keyPrefix}-${index}`} className="h-[6.5mm] break-inside-avoid">
+              <td className={cell} />
+              <td className={cell} />
+              <td className={cell} />
+              <td className={cell} />
+            </tr>
+          ),
+        )}
+      </tbody>
+      {totals && (
+        <tfoot>
+          <tr>
+            <td className={`${cell} text-right`} colSpan={3}>{totals.extraLabel}</td>
+            <td className={cell} />
+          </tr>
+          <tr className="font-bold">
+            <td className={`${cell} text-right`} colSpan={3}>
+              {pages > 0 && <span className="font-normal italic">A tételek a {pages > 1 ? 'pótlapokon' : 'pótlapon'} folytatódnak. </span>}
+              {totals.totalLabel}{pages > 0 && ` (a ${pages > 1 ? 'pótlapokkal' : 'pótlappal'} együtt)`}
+            </td>
+            <td className={`${cell} text-right tabular-nums`}>{totals.total}</td>
+          </tr>
+        </tfoot>
+      )}
+    </table>
   );
 }
 
 // A logó mellett egy sorban az alcím (helytakarékosan), alatta a további sorok
-export function SheetHeader({ title, subtitle, number, children }: { title: string; subtitle: ReactNode; number?: string; children?: ReactNode }) {
+function SheetHeader({ title, subtitle, number, children }: { title: string; subtitle: ReactNode; number?: string; children?: ReactNode }) {
   return (
     <header className="flex items-start justify-between gap-6 border-b-2 border-slate-800 pb-3">
       <div>
@@ -145,11 +181,11 @@ export function SheetHeader({ title, subtitle, number, children }: { title: stri
   );
 }
 
-// A vállalkozás azonosító adatai a lap fejlécében
-export function CompanyLines() {
-  const { taxNumber, registrationNumber, contact } = COMPANY;
+// Az előlap fejléce a vállalkozás azonosító adataival
+export function CompanySheetHeader({ title, number }: { title: string; number?: string }) {
+  const { name, legalName, taxNumber, registrationNumber, contact } = COMPANY;
   return (
-    <>
+    <SheetHeader title={title} subtitle={<>{name} · {legalName}</>} number={number}>
       <p className="mt-1 text-slate-700">{contact.address}</p>
       <p className="text-slate-700">
         Adószám: {taxNumber} · Nyilvántartási szám: {registrationNumber}
@@ -158,7 +194,7 @@ export function CompanyLines() {
         {contact.phone} · {contact.email}
         {contact.website && <> · {contact.website}</>}
       </p>
-    </>
+    </SheetHeader>
   );
 }
 
@@ -183,41 +219,32 @@ export function ComplaintNotice() {
   );
 }
 
-// Pótlap az előlapra nem férő tételsoroknak. Több pótlapnál a fejléc mutatja, hányadikról van szó,
+// Pótlapok az előlapra nem férő tételsoroknak. Több pótlapnál a fejléc mutatja, hányadikról van szó,
 // így az aláírt példányban is követhető a sorrend
-export function ContinuationPage({
+export function ContinuationPages({
+  pages,
   subtitle,
   heading,
   number,
-  rows,
-  page,
-  total,
 }: {
+  pages: ItemRow[][];
   subtitle: string;
   heading: string;
   number?: string;
-  rows: ItemRow[];
-  page: number;
-  total: number;
 }) {
-  return (
-    <Sheet>
-      <SheetHeader title={total > 1 ? `Pótlap ${page}/${total}` : 'Pótlap'} subtitle={subtitle} number={number} />
+  return pages.map((rows, index) => (
+    <Sheet key={index}>
+      <SheetHeader title={pages.length > 1 ? `Pótlap ${index + 1}/${pages.length}` : 'Pótlap'} subtitle={subtitle} number={number} />
 
       <section className="mt-3">
         <SheetHeading>{heading}</SheetHeading>
-        <table className="w-full border-collapse">
-          <ItemTableHead />
-          <tbody>
-            {/* A kulcs a pótlap sorszámát is tartalmazza, különben az üres sorok kulcsa lapok között ütközne */}
-            <ItemRows rows={rows} keyPrefix={`potlap-${page}`} />
-          </tbody>
-        </table>
+        {/* A kulcs a pótlap sorszámát is tartalmazza, különben az üres sorok kulcsa lapok között ütközne */}
+        <ItemTable rows={rows} keyPrefix={`potlap-${index + 1}`} />
       </section>
 
       <section className="mt-auto pt-3 break-inside-avoid">
         <Signatures />
       </section>
     </Sheet>
-  );
+  ));
 }

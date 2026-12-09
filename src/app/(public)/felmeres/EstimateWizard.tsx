@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ServiceCatalog, ServiceCategory } from '@prisma/client';
 import { formatPrice } from '@/lib/constants';
+import type { ActionError } from '@/lib/validation';
 import { buttonClasses } from '@/components/ui/button';
 import { Card } from '@/components/ui/Card';
 import { submitAppointment } from './actions';
@@ -15,12 +16,10 @@ import { CartPanel, MobileCartBar } from './CartSummary';
 import { PriceNotes } from './PriceNotes';
 import { ContactFields } from './ContactFields';
 import { ErrorSummary } from './ErrorSummary';
-import { StepIndicator, type Step } from './StepIndicator';
+import { STEP_HEADING_CLASS, StepIndicator, type Step } from './StepIndicator';
 import { HoneypotField, useSubmitGuard } from './submitGuard';
 import { SummaryStep } from './SummaryStep';
-import {
-  CONTACT_FIELDS, buildPayload, pickErrors, validatePayload, type RequestForm, type SubmitError,
-} from './requestForm';
+import { CONTACT_FIELDS, buildPayload, pickErrors, validatePayload, type RequestForm } from './requestForm';
 
 const stepHref = (step: Step) => (step === 1 ? '/felmeres' : `/felmeres?lepes=${step}`);
 
@@ -30,10 +29,6 @@ function navigateToStep(step: Step, replace = false) {
   if (replace) window.history.replaceState(null, '', stepHref(step));
   else window.history.pushState(null, '', stepHref(step));
 }
-
-// A lépések címe: lépésváltáskor programból kap fókuszt (képernyőolvasónak), ezért nem kap fókuszkeretet;
-// a görgetés a ragadós fejléc alá igazodik
-export const STEP_HEADING_CLASS = 'scroll-mt-24 font-sans text-2xl font-semibold focus:outline-none';
 
 export default function EstimateWizard({
   services,
@@ -62,7 +57,7 @@ export default function EstimateWizard({
 
   const [cartError, setCartError] = useState<string | null>(null);
   const [showContactErrors, setShowContactErrors] = useState(false);
-  const [submitError, setSubmitError] = useState<SubmitError | null>(null);
+  const [submitError, setSubmitError] = useState<ActionError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Minden sikertelen kísérlet új fókuszt ad a hibaösszesítőnek
   const [attempt, setAttempt] = useState(0);
@@ -136,7 +131,7 @@ export default function EstimateWizard({
       }
     } catch (error) {
       console.error('Hiba történt a küldéskor:', error);
-      setSubmitError({ message: 'Hiba történt a küldés során. Kérjük, próbálja újra.' });
+      setSubmitError({ ok: false, message: 'Hiba történt a küldés során. Kérjük, próbálja újra.' });
       setAttempt((value) => value + 1);
     }
 
