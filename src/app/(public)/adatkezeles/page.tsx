@@ -18,17 +18,16 @@ export default function AdatkezelesPage() {
     >
       <LegalSection title="Ki kezeli az adatait">
         <dl className="space-y-3">
-          <LegalRow label="Adatkezelő" value={legalName} field="legalName" />
-          <LegalRow label="Nyilvántartási szám" value={registrationNumber} field="registrationNumber" />
-          <LegalRow label="Adószám" value={taxNumber} field="taxNumber" />
-          <LegalRow label="Székhely" value={contact.address} field="contact.address" />
+          <LegalRow label="Adatkezelő" value={legalName} />
+          <LegalRow label="Nyilvántartási szám" value={registrationNumber} />
+          <LegalRow label="Adószám" value={taxNumber} />
+          <LegalRow label="Székhely" value={contact.address} />
           <LegalRow
             label="Adatvédelmi ügyek"
             value={contact.privacyEmail}
-            field="contact.privacyEmail"
             href={`mailto:${contact.privacyEmail}`}
           />
-          <LegalRow label="Telefon" value={contact.phone} field="contact.phone" href={phoneHref(contact.phone)} />
+          <LegalRow label="Telefon" value={contact.phone} href={phoneHref(contact.phone)} />
         </dl>
         <p>Adatvédelmi tisztviselőt nem alkalmazunk, mert a tevékenység ezt nem teszi kötelezővé.</p>
       </LegalSection>
@@ -57,16 +56,8 @@ export default function AdatkezelesPage() {
 
       <LegalSection title="Meddig őrizzük">
         <dl className="space-y-3">
-          <LegalRow
-            label="Ha nem lett a munkából megrendelés"
-            value={legal.retentionUnrealized}
-            field="legal.retentionUnrealized"
-          />
-          <LegalRow
-            label="Elvégzett munka esetén"
-            value={legal.retentionCompleted}
-            field="legal.retentionCompleted"
-          />
+          <LegalRow label="Ha nem lett a munkából megrendelés" value={legal.retentionUnrealized} />
+          <LegalRow label="Elvégzett munka esetén" value={legal.retentionCompleted} />
         </dl>
         <p>A határidő letelte után a jegyet a benne lévő adatokkal együtt véglegesen töröljük.</p>
         <p>
@@ -155,7 +146,7 @@ export default function AdatkezelesPage() {
         {legal.effectiveDate ? (
           <p>Hatályos: {legal.effectiveDate}. Ha változik az adatkezelés, ezt az oldalt frissítjük.</p>
         ) : (
-          <Missing label="a tájékoztató hatálybalépésének dátuma" field="legal.effectiveDate" />
+          <Missing label="a tájékoztató hatálybalépésének dátuma" />
         )}
         <p>
           A tájékoztatót módosíthatjuk, ha az adatkezelés megváltozik. A módosítás a közzétételtől hatályos, és a már megkezdett

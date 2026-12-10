@@ -15,20 +15,20 @@ export default function ImpresszumPage() {
     <LegalPage title="Impresszum" lead="A weboldal üzemeltetőjének hivatalos adatai.">
       <LegalSection title="A szolgáltató">
         <dl className="space-y-3">
-          <LegalRow label="Weboldal neve" value={name} field="name" />
-          <LegalRow label="Vállalkozás" value={legalName} field="legalName" />
-          <LegalRow label="Nyilvántartási szám" value={registrationNumber} field="registrationNumber" />
-          <LegalRow label="Adószám" value={taxNumber} field="taxNumber" />
-          <LegalRow label="Székhely" value={contact.address} field="contact.address" />
-          <LegalRow label="Szolgáltatási terület" value={contact.serviceArea} field="contact.serviceArea" />
+          <LegalRow label="Weboldal neve" value={name} />
+          <LegalRow label="Vállalkozás" value={legalName} />
+          <LegalRow label="Nyilvántartási szám" value={registrationNumber} />
+          <LegalRow label="Adószám" value={taxNumber} />
+          <LegalRow label="Székhely" value={contact.address} />
+          <LegalRow label="Szolgáltatási terület" value={contact.serviceArea} />
         </dl>
       </LegalSection>
 
       <LegalSection title="Elérhetőség">
         <dl className="space-y-3">
-          <LegalRow label="Telefon" value={contact.phone} field="contact.phone" href={phoneHref(contact.phone)} />
-          <LegalRow label="E-mail" value={contact.email} field="contact.email" href={`mailto:${contact.email}`} />
-          <LegalRow label="Telefonos elérhetőség" value={contact.availability} field="contact.availability" />
+          <LegalRow label="Telefon" value={contact.phone} href={phoneHref(contact.phone)} />
+          <LegalRow label="E-mail" value={contact.email} href={`mailto:${contact.email}`} />
+          <LegalRow label="Telefonos elérhetőség" value={contact.availability} />
         </dl>
       </LegalSection>
 

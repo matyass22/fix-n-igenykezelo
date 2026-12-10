@@ -9,7 +9,6 @@ import { COMPANY, SHOW_PLACEHOLDERS } from '@/lib/company';
 function Placeholder({ children }: { children: ReactNode }) {
   return (
     <div className="rounded-xl border-2 border-dashed border-slate-300 p-6 text-sm text-slate-600">
-      <span className="font-bold">Helyőrző: </span>
       {children}
     </div>
   );
@@ -46,9 +45,7 @@ export function StatsSection() {
             ))}
           </dl>
         ) : (
-          <Placeholder>
-            tapasztalat számokban (pl. működési évek, elvégzett munkák száma). Kitöltés: <code>src/lib/company.ts</code> → <code>stats</code>
-          </Placeholder>
+          <Placeholder>Ide kerülnek a számok: működési évek, elvégzett munkák.</Placeholder>
         )}
       </div>
     </section>
@@ -87,9 +84,7 @@ export function ProjectsSection() {
           ))}
         </ul>
       ) : (
-        <Placeholder>
-          referenciamunkák képpel, szakággal és rövid leírással. Kitöltés: <code>src/lib/company.ts</code> → <code>projects</code>
-        </Placeholder>
+        <Placeholder>Ide kerülnek a korábbi megbízások, képekkel.</Placeholder>
       )}
     </Section>
   );
@@ -115,9 +110,7 @@ export function CertificatesSection() {
           ))}
         </ul>
       ) : (
-        <Placeholder>
-          szakmai képesítések, engedélyek, tanúsítványok (és a kiállítójuk). Kitöltés: <code>src/lib/company.ts</code> → <code>certificates</code>
-        </Placeholder>
+        <Placeholder>Ide kerülnek a képesítések és tanúsítványok.</Placeholder>
       )}
     </Section>
   );
