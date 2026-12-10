@@ -7,7 +7,7 @@ Előbb a rövid összefoglaló, utána a részletes leírás.
 
 # Rövid leírás
 
-**Mi ez:** a Fix-N Karbantartás (Minta Márk EV, Kecskemét és környéke) weboldala. Három része van:
+**Mi ez:** a Fix-N Karbantartás (Kecskemét és környéke) weboldala. Ebben a bemutató változatban a vállalkozó neve, az azonosítók és az elérhetőségek kitaláltak. Három része van:
 
 1. **Nyilvános oldal**: bemutatkozás, szakágak, árkalkulátor, hibabejelentés és a jogi oldalak.
 2. **Admin felület**: diszpécser pult a beérkezett igényekhez, jegyszerkesztés naplóval, árlista, szakágak, nyomtatható munkalap és jótállási jegy, belépési napló.
@@ -26,7 +26,7 @@ Előbb a rövid összefoglaló, utána a részletes leírás.
 ## 1. Mappaszerkezet
 
 ```
-prisma/            séma, migrációk, seed, build-migráció
+prisma/            séma, migrációk, seed és mintaadatok, build-migráció
 src/proxy.ts       /admin/* gyors cookie-ellenőrzés (Next 16-ban a middleware neve proxy)
 src/lib/           üzleti logika, szerveroldali segédek
 src/app/(public)/  nyilvános oldalak (közös fejléc és lábléc)
@@ -185,7 +185,7 @@ minden státuszváltás → TicketEditLog(STATUS); minden szerkesztés → Ticke
   - `Card`, `PageHeader`, `EmptyState` (üres lista helyén), `SubmitButton` (küldés közben letiltja magát) és `PendingLabel` (pörgő ikonos felirat), `Wordmark` (betűkből épített FIX-N felirat).
 - `components/site`: `SiteHeader` (a telefonszám mindig elérhető), `MobileMenu`, `SiteFooter`, `ServiceList`, `categoryIcons`, `navLinks` (`NAV_LINKS` a fejlécnek, `FOOTER_LINKS` a láblécnek).
 - Színek a [globals.css](../src/app/globals.css) `@theme` blokkjában: `ink #0f2447`, `brand #1760d0`, `brand-soft`.
-- Favicon generálva: [icon.tsx](../src/app/icon.tsx) és `apple-icon.tsx`, közös rajzolóval ([brandIcon.tsx](../src/components/ui/brandIcon.tsx), fehér „N” kék négyzetben). A `public/` mappa nincs: statikus fájlt az oldal nem szolgál ki, a szórólap mintaként a [docs/szorolap.jpg](szorolap.jpg)-ben van.
+- Favicon generálva: [icon.tsx](../src/app/icon.tsx) és `apple-icon.tsx`, közös rajzolóval ([brandIcon.tsx](../src/components/ui/brandIcon.tsx), fehér „N” kék négyzetben). A `public/` mappa nincs: statikus fájlt az oldal nem szolgál ki. Az arculat (színek, betűk, ikonok) a cég szórólapját követi, ami a bemutató változatban nem szerepel, mert elérhetőségek vannak rajta.
 - Akadálymentesítés: skip link, fókuszkezelés lépésváltáskor, hibaösszesítő, `aria-current`.
 
 ## 9. Biztonsági rétegek összesítve
@@ -208,9 +208,11 @@ minden státuszváltás → TicketEditLog(STATUS); minden szerkesztés → Ticke
 - **Neon:** két adatbázis-ág. A helyi gép és a Preview a `dev` ágat, a Production a `production` ágat használja.
 - **Build:** `prisma generate` → [migrate-deploy.mjs](../prisma/migrate-deploy.mjs) (csak Vercelen fut, `prisma migrate deploy`, a `DIRECT_URL`-t használja, nem a poolert) → `next build`.
 - **Env változók:** `DATABASE_URL` (pooleres), `DIRECT_URL`, `SESSION_SECRET`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
-- **Migrációs szabály:** visszafelé kompatibilis legyen, mert a migráció a kód előtt fut. Oszlop törlése vagy átnevezése két külön élesítésben.
+- **Migrációs szabály:** visszafelé kompatibilis legyen, mert a migráció a kód előtt fut. Oszlop törlése vagy átnevezése két külön élesítésben. Kockázatos migráció előtt mentés-ág a Neon `production` ágából.
+- **Élesítés után** a `dev` adatbázis-ágat nem szabad újra a `production`-ből létrehozni: az éles ügyféladat a fejlesztői adatbázisba kerülne.
+- **Seed:** [seed.ts](../prisma/seed.ts) létrehozza vagy frissíti az admin fiókot; üres adatbázisba (nincs árlista és jegy) a [demoData.ts](../prisma/demoData.ts) kitalált mintaadatait is betölti. Vercelen nem fut.
 
-Részletek: [README.md](../README.md).
+Helyi futtatás: [README.md](../README.md).
 
 ## 11. Hivatkozási térkép
 

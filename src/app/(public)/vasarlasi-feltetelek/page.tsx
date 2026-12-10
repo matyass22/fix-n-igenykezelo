@@ -55,7 +55,7 @@ export default function VasarlasiFeltetelekPage() {
         {terms.acknowledgement ? (
           <p>{terms.acknowledgement}</p>
         ) : (
-          <Missing label="mennyi időn belül jelentkezünk a beküldött igényre" field="terms.acknowledgement" />
+          <Missing label="mennyi időn belül jelentkezünk a beküldött igényre" />
         )}
       </LegalSection>
 
@@ -73,18 +73,18 @@ export default function VasarlasiFeltetelekPage() {
       </LegalSection>
 
       <LegalSection title="Fizetés és számla">
-        {terms.payment ? <p>{terms.payment}</p> : <Missing label="mikor és hogyan kell fizetni, mikor készül a számla" field="terms.payment" />}
+        {terms.payment ? <p>{terms.payment}</p> : <Missing label="mikor és hogyan kell fizetni, mikor készül a számla" />}
       </LegalSection>
 
       <LegalSection title="Lemondás, átütemezés">
-        {terms.cancellation ? <p>{terms.cancellation}</p> : <Missing label="lemondás és átütemezés feltételei" field="terms.cancellation" />}
+        {terms.cancellation ? <p>{terms.cancellation}</p> : <Missing label="lemondás és átütemezés feltételei" />}
       </LegalSection>
 
       <LegalSection title="Elállási és felmondási jog" id="elallasi-jog">
         <WithdrawalNotice />
         <p className="font-medium text-ink">Mikor nem illeti meg ez a jog:</p>
         <WithdrawalExceptions />
-        {terms.earlyStart ? <p>{terms.earlyStart}</p> : <Missing label="hogyan rögzítjük a 14 napon belüli kezdésre vonatkozó kérést" field="terms.earlyStart" />}
+        {terms.earlyStart ? <p>{terms.earlyStart}</p> : <Missing label="hogyan rögzítjük a 14 napon belüli kezdésre vonatkozó kérést" />}
       </LegalSection>
 
       <LegalSection title="Elállási/felmondási nyilatkozatminta" id="elallasi-nyilatkozat">
@@ -108,7 +108,7 @@ export default function VasarlasiFeltetelekPage() {
         {terms.customerMaterial ? (
           <p>{terms.customerMaterial}</p>
         ) : (
-          <Missing label="beépítünk-e ügyfél által hozott anyagot, és arra milyen garancia jár" field="terms.customerMaterial" />
+          <Missing label="beépítünk-e ügyfél által hozott anyagot, és arra milyen garancia jár" />
         )}
       </LegalSection>
 
@@ -143,7 +143,7 @@ export default function VasarlasiFeltetelekPage() {
         {legal.effectiveDate ? (
           <p>Hatályos: {legal.effectiveDate}.</p>
         ) : (
-          <Missing label="a feltételek hatálybalépésének dátuma" field="legal.effectiveDate" />
+          <Missing label="a feltételek hatálybalépésének dátuma" />
         )}
         <p>
           A feltételeket módosíthatjuk. A módosítás a közzétételtől hatályos, és a már létrejött megállapodásokat nem érinti.

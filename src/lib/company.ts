@@ -1,7 +1,7 @@
-// A cég adatai és a főoldal bizalmi blokkjai. Csak valós adat kerüljön ide!
+// A cég adatai és a főoldal bizalmi blokkjai.
 // Üres mező vagy üres lista esetén élesben (Production) a blokk nem jelenik meg,
 // fejlesztéskor és a dev előnézeten pedig helyőrző mutatja a helyét.
-// Forrás: a cég szórólapja (docs/szorolap.jpg) és a vállalkozó adatközlése.
+// Ebben a bemutató változatban a vállalkozó neve, az azonosítók és az elérhetőségek kitaláltak.
 export const SHOW_PLACEHOLDERS = process.env.VERCEL_ENV !== 'production';
 
 type Company = {

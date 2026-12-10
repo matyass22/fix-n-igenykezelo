@@ -14,6 +14,9 @@ next-env.d.ts
 # vercel
 .vercel
 
+# a next dev és a next build minden futáskor újra létrehozza
+/AGENTS.md
+
 # misc
 .DS_Store
 *.pem
