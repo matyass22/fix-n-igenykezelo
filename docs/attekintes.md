@@ -26,7 +26,7 @@ Előbb a rövid összefoglaló, utána a részletes leírás.
 ## 1. Mappaszerkezet
 
 ```
-prisma/            séma, migrációk, seed, build-migráció
+prisma/            séma, migrációk, seed és mintaadatok, build-migráció
 src/proxy.ts       /admin/* gyors cookie-ellenőrzés (Next 16-ban a middleware neve proxy)
 src/lib/           üzleti logika, szerveroldali segédek
 src/app/(public)/  nyilvános oldalak (közös fejléc és lábléc)
@@ -208,9 +208,11 @@ minden státuszváltás → TicketEditLog(STATUS); minden szerkesztés → Ticke
 - **Neon:** két adatbázis-ág. A helyi gép és a Preview a `dev` ágat, a Production a `production` ágat használja.
 - **Build:** `prisma generate` → [migrate-deploy.mjs](../prisma/migrate-deploy.mjs) (csak Vercelen fut, `prisma migrate deploy`, a `DIRECT_URL`-t használja, nem a poolert) → `next build`.
 - **Env változók:** `DATABASE_URL` (pooleres), `DIRECT_URL`, `SESSION_SECRET`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`.
-- **Migrációs szabály:** visszafelé kompatibilis legyen, mert a migráció a kód előtt fut. Oszlop törlése vagy átnevezése két külön élesítésben.
+- **Migrációs szabály:** visszafelé kompatibilis legyen, mert a migráció a kód előtt fut. Oszlop törlése vagy átnevezése két külön élesítésben. Kockázatos migráció előtt mentés-ág a Neon `production` ágából.
+- **Élesítés után** a `dev` adatbázis-ágat nem szabad újra a `production`-ből létrehozni: az éles ügyféladat a fejlesztői adatbázisba kerülne.
+- **Seed:** [seed.ts](../prisma/seed.ts) létrehozza vagy frissíti az admin fiókot; üres adatbázisba (nincs árlista és jegy) a [demoData.ts](../prisma/demoData.ts) kitalált mintaadatait is betölti. Vercelen nem fut.
 
-Részletek: [README.md](../README.md).
+Helyi futtatás: [README.md](../README.md).
 
 ## 11. Hivatkozási térkép
 
