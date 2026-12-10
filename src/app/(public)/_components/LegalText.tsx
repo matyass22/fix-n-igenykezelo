@@ -25,8 +25,8 @@ export function LegalSection({ title, id, children }: { title: string; id?: stri
 }
 
 // Címke és érték sor (pl. Adószám: ...), href esetén linkként. Üres értéknél helyőrző vagy semmi
-export function LegalRow({ label, value, field, href }: { label: string; value: string; field: string; href?: string }) {
-  if (!value) return <Missing label={label} field={field} />;
+export function LegalRow({ label, value, href }: { label: string; value: string; href?: string }) {
+  if (!value) return <Missing label={label} />;
 
   return (
     <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
@@ -38,13 +38,13 @@ export function LegalRow({ label, value, field, href }: { label: string; value: 
   );
 }
 
-export function Missing({ label, field }: { label: string; field: string }) {
+export function Missing({ label }: { label: string }) {
   if (!SHOW_PLACEHOLDERS) return null;
 
   return (
     <p className="rounded-lg border border-dashed border-slate-300 p-3 text-sm text-slate-600">
-      <span className="font-bold">Hiányzó adat: </span>
-      {label}. Kitöltés: <code>src/lib/company.ts</code> → <code>{field}</code>
+      <span className="font-bold">Ide kerül: </span>
+      {label}
     </p>
   );
 }

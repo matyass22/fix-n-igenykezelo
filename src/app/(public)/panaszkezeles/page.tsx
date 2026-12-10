@@ -56,7 +56,7 @@ export default function PanaszkezelesPage() {
         {complaints.responseTime ? (
           <p>{complaints.responseTime}</p>
         ) : (
-          <Missing label="mennyi időn belül válaszolunk írásbeli panaszra" field="complaints.responseTime" />
+          <Missing label="mennyi időn belül válaszolunk írásbeli panaszra" />
         )}
         <p>A szóbeli panaszt igyekszünk azonnal orvosolni. Ha ez nem lehetséges, írásban válaszolunk.</p>
       </LegalSection>
@@ -87,7 +87,6 @@ export default function PanaszkezelesPage() {
         ) : (
           <Missing
             label="a székhely szerint illetékes békéltető testület neve, címe, e-mail címe és telefonszáma"
-            field="complaints.arbitrationBoard"
           />
         )}
         <p>
