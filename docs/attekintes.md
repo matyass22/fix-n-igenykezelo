@@ -1,7 +1,7 @@
 # Fix-N: a rendszer áttekintése
 
 Mi, miért és hogyan működik a weboldalon, mi mit használ, és mi hova hivatkozik.
-Előbb a rövid összefoglaló, utána a részletes leírás.
+
 
 ---
 
